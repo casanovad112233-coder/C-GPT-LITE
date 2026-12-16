@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+import os
+import secrets
+import sqlite3
+from contextlib import asynccontextmanager, closing
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Literal
+from uuid import uuid4
+
+from fastapi import Depends, FastAPI, Header, HTTPException, status
+from pydantic import BaseModel, Field, field_validator
+
+APP_VERSION = "0.1.0"
+DB_PATH = Path(os.environ.get("CGPT_LITE_DB", "./cgpt_lite.db"))
+API_TOKEN = os.environ.get("CGPT_LITE_API_TOKEN", "")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
+app = FastAPI(title="C~GPT-LITE API", version=APP_VERSION, lifespan=lifespan)
+
+def connect_db() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def init_db() -> None:
+    with closing(connect_db()) as conn:
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS missions (
+                id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                objective TEXT NOT NULL,
+                status TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )"""
+        )
+        conn.commit()
+
+class MissionCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    objective: str = Field(min_length=1, max_length=5000)
+
+    @field_validator("title", "objective", mode="before")
+    @classmethod
+    def strip_required_text(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
+class Mission(BaseModel):
+    id: str
+    title: str
+    objective: str
+    status: Literal["queued", "running", "paused", "completed", "failed"]
+    created_at: str
+
+def require_auth(authorization: str | None = Header(default=None)) -> None:
+    if not API_TOKEN:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Backend authentication is not configured.")
+    expected = f"Bearer {API_TOKEN}"
+    if authorization is None or not secrets.compare_digest(authorization, expected):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid bearer token.")
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok", "service": "cgpt-lite-api", "version": APP_VERSION}
+
+@app.get("/api/v1/providers", dependencies=[Depends(require_auth)])
+def providers() -> dict[str, list[dict[str, str]]]:
+    return {"providers": [
+        {"id": "openai", "name": "OpenAI", "status": "adapter_pending"},
+        {"id": "google", "name": "Google Gemini", "status": "adapter_pending"},
+        {"id": "anthropic", "name": "Anthropic Claude", "status": "adapter_pending"},
+        {"id": "xai", "name": "xAI Grok", "status": "adapter_pending"},
+    ]}
+
+@app.post("/api/v1/missions", response_model=Mission, status_code=201, dependencies=[Depends(require_auth)])
+def create_mission(payload: MissionCreate) -> Mission:
+    mission = Mission(id=str(uuid4()), title=payload.title.strip(), objective=payload.objective.strip(), status="queued", created_at=datetime.now(timezone.utc).isoformat())
+    with closing(connect_db()) as conn:
+        conn.execute("INSERT INTO missions (id, title, objective, status, created_at) VALUES (?, ?, ?, ?, ?)", (mission.id, mission.title, mission.objective, mission.status, mission.created_at))
+        conn.commit()
+    return mission
+
+@app.get("/api/v1/missions", response_model=list[Mission], dependencies=[Depends(require_auth)])
+def list_missions() -> list[Mission]:
+    with closing(connect_db()) as conn:
+        rows = conn.execute("SELECT * FROM missions ORDER BY created_at DESC").fetchall()
+    return [Mission(**dict(row)) for row in rows]
