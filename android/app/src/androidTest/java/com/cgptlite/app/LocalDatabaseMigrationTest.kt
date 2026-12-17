@@ -2,7 +2,7 @@ package com.cgptlite.app
 
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.platform.app.InstrumentationRegistry
-import com.cgptlite.app.home.HomeTaskStore
+import com.cgptlite.app.data.local.LocalWorkspaceDatabase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,7 +35,7 @@ class LocalDatabaseMigrationTest {
             legacy.version = 1
         }
 
-        val upgraded = HomeTaskStore(context, databaseName)
+        val upgraded = LocalWorkspaceDatabase(context, databaseName)
         try {
             val tasks = upgraded.listTasks()
             assertEquals(1, tasks.size)
