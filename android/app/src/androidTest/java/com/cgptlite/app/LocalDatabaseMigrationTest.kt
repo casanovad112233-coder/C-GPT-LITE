@@ -3,13 +3,39 @@ package com.cgptlite.app
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cgptlite.app.data.local.LocalWorkspaceDatabase
+import com.cgptlite.app.data.LocalWorkspaceRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
 class LocalDatabaseMigrationTest {
+    @Test
+    fun exportSnapshotContainsTasksMissionsAndNotes() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val databaseName = "export-${UUID.randomUUID()}.db"
+        val database = LocalWorkspaceDatabase(context, databaseName)
+        try {
+            val repository = LocalWorkspaceRepository(database)
+            repository.addTask("Exported task")
+            repository.addMission("Exported mission")
+            repository.addNote("Exported note", "Exported note body")
+
+            val snapshot = JSONObject(repository.exportSnapshot())
+            assertEquals("cgpt-lite-local-workspace", snapshot.getString("format"))
+            assertEquals(1, snapshot.getInt("schema_version"))
+            assertEquals(1, snapshot.getJSONArray("tasks").length())
+            assertEquals(1, snapshot.getJSONArray("research_missions").length())
+            assertEquals(1, snapshot.getJSONArray("knowledge_notes").length())
+        } finally {
+            database.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+
     @Test
     fun upgradesVersionOneWithoutLosingExistingTasks() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
