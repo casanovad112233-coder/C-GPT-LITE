@@ -1,6 +1,7 @@
 package com.cgptlite.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -30,6 +31,16 @@ class MainNavigationTest {
 
         composeRule.onNodeWithTag("nav_home").performClick()
         composeRule.onNodeWithText("Your daily workspace").assertIsDisplayed()
+    }
+
+    @Test
+    fun preferredProviderSelectionIsSavedLocally() {
+        composeRule.onNodeWithTag("nav_ai_hub").performClick()
+        composeRule.onNodeWithTag("provider_gemini").performClick()
+        composeRule.onNodeWithTag("provider_gemini").assertIsSelected()
+        composeRule.onNodeWithTag("nav_settings").performClick()
+        composeRule.onNodeWithTag("nav_ai_hub").performClick()
+        composeRule.onNodeWithTag("provider_gemini").assertIsSelected()
     }
 
     @Test
