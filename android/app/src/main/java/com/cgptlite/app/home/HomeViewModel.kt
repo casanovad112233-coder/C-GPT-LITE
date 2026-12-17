@@ -4,12 +4,21 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private suspend fun <T> safely(block: suspend () -> T): Result<T> = try {
+    Result.success(block())
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (error: Exception) {
+    Result.failure(error)
+}
 
 data class HomeUiState(
     val tasks: List<HomeTask> = emptyList(),
@@ -30,7 +39,7 @@ class HomeViewModel(private val store: HomeTaskStore) : ViewModel() {
     fun refresh() {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, error = null)
-            runCatching { withContext(Dispatchers.IO) { store.listTasks() } }
+            safely { withContext(Dispatchers.IO) { store.listTasks() } }
                 .onSuccess { tasks ->
                     _state.value = _state.value.copy(tasks = tasks, isLoading = false)
                 }
@@ -49,9 +58,9 @@ class HomeViewModel(private val store: HomeTaskStore) : ViewModel() {
             _state.value = _state.value.copy(error = "Enter a task of 1–200 characters.", notice = null)
             return
         }
+        _state.value = _state.value.copy(isSaving = true, error = null, notice = null)
         viewModelScope.launch {
-            _state.value = _state.value.copy(isSaving = true, error = null, notice = null)
-            runCatching {
+            safely {
                 withContext(Dispatchers.IO) {
                     store.addTask(title)
                     store.listTasks()
