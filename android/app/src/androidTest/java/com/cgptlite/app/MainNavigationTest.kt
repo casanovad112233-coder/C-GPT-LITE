@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import org.junit.Rule
@@ -16,19 +17,28 @@ class MainNavigationTest {
     @Test
     fun allFiveNavigationDestinationsOpen() {
         composeRule.onNodeWithTag("nav_ai_hub").performClick()
-        composeRule.onNodeWithText("AI Hub").assertIsDisplayed()
+        composeRule.onNodeWithText("Provider preferences and connection readiness.").assertIsDisplayed()
 
         composeRule.onNodeWithTag("nav_r_and_d").performClick()
         composeRule.onNodeWithText("R&D Laboratory").assertIsDisplayed()
 
         composeRule.onNodeWithTag("nav_knowledge").performClick()
-        composeRule.onNodeWithText("Knowledge").assertIsDisplayed()
+        composeRule.onNodeWithText("Create and keep private notes locally. No cloud indexing is active.").assertIsDisplayed()
 
         composeRule.onNodeWithTag("nav_settings").performClick()
-        composeRule.onNodeWithText("Settings").assertIsDisplayed()
+        composeRule.onNodeWithText("Storage & privacy").assertIsDisplayed()
 
         composeRule.onNodeWithTag("nav_home").performClick()
         composeRule.onNodeWithText("Your daily workspace").assertIsDisplayed()
+    }
+
+    @Test
+    fun homeTaskCanBeSaved() {
+        val task = "UI test task ${System.currentTimeMillis()}"
+        composeRule.onNodeWithTag("home_task_input").performTextInput(task)
+        composeRule.onNodeWithTag("home_task_save").performClick()
+        composeRule.waitUntil(5_000) { composeRule.onAllNodesWithText(task).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithText(task).assertIsDisplayed()
     }
 
     @Test
@@ -37,6 +47,7 @@ class MainNavigationTest {
         composeRule.onNodeWithTag("nav_r_and_d").performClick()
         composeRule.onNodeWithTag("mission_input").performTextInput(mission)
         composeRule.onNodeWithTag("mission_save").performClick()
+        composeRule.waitUntil(5_000) { composeRule.onAllNodesWithText(mission).fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNodeWithText(mission).assertIsDisplayed()
         composeRule.onNodeWithText("PLANNED · Local only").assertIsDisplayed()
     }
@@ -48,6 +59,7 @@ class MainNavigationTest {
         composeRule.onNodeWithTag("knowledge_title").performTextInput(title)
         composeRule.onNodeWithTag("knowledge_body").performTextInput("Saved locally by Compose UI test.")
         composeRule.onNodeWithTag("knowledge_save").performClick()
+        composeRule.waitUntil(5_000) { composeRule.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNodeWithText(title).assertIsDisplayed()
         composeRule.onNodeWithText("Saved locally by Compose UI test.").assertIsDisplayed()
     }
