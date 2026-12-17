@@ -36,12 +36,12 @@ object HomeTaskValidation {
 }
 
 /**
- * Small, app-private persistence layer for the Home inbox.
+ * Versioned, app-private SQLite persistence for the local workspace.
  * All callers must invoke database operations off the main thread.
  */
-class HomeTaskStore(context: Context) : SQLiteOpenHelper(
+class HomeTaskStore(context: Context, databaseName: String = DATABASE_NAME) : SQLiteOpenHelper(
     context.applicationContext,
-    DATABASE_NAME,
+    databaseName,
     null,
     DATABASE_VERSION
 ) {
