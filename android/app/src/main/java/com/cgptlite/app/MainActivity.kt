@@ -1,6 +1,8 @@
 package com.cgptlite.app
 
 import android.os.Bundle
+import com.cgptlite.app.home.HomeViewModel
+import com.cgptlite.app.home.HomeViewModelFactory
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -36,7 +39,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -45,9 +50,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,6 +73,8 @@ private enum class AppTab(val label: String, val icon: ImageVector) {
 
 @Composable
 private fun CgptLiteApp() {
+    val appContext = LocalContext.current.applicationContext
+    val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory(appContext))
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.HOME.name) }
     CgptLiteTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -84,7 +93,7 @@ private fun CgptLiteApp() {
                 }
             ) { padding ->
                 when (AppTab.valueOf(selectedTab)) {
-                    AppTab.HOME -> HomeScreen(Modifier.padding(padding))
+                    AppTab.HOME -> HomeScreen(Modifier.padding(padding), homeViewModel)
                     AppTab.AI_HUB -> AiHubScreen(Modifier.padding(padding))
                     AppTab.R_AND_D -> ResearchScreen(Modifier.padding(padding))
                     AppTab.KNOWLEDGE -> KnowledgeScreen(Modifier.padding(padding))
@@ -96,123 +105,128 @@ private fun CgptLiteApp() {
 }
 
 @Composable
-private fun HomeScreen(modifier: Modifier = Modifier) {
+private fun HomeScreen(
+    modifier: Modifier = Modifier,
+    viewModel: HomeViewModel
+) {
+    var draft by rememberSaveable { mutableStateOf("") }
+    val state by viewModel.state.collectAsState()
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("C~GPT-LITE", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text(
-                        "Your AI research and execution workspace",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                StatusPill("FOUNDATION")
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("C~GPT-LITE", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    "Your daily workspace",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text("CORE WORKFLOW", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    Text("Reason → Execute → Audit", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Row(
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("QUICK CAPTURE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    Text("What do you need to get done?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { if (it.length <= 200) draft = it },
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        label = { Text("Add a task or idea") },
+                        supportingText = { Text("${draft.length}/200 · Saved privately on this device") },
+                        singleLine = false,
+                        minLines = 2,
+                        maxLines = 4
+                    )
+                    Button(
+                        onClick = {
+                            viewModel.addTask(draft)
+                            draft = ""
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = draft.isNotBlank() && !state.isSaving
                     ) {
-                        WorkflowStep("01", "Reason", "Plan & analyze")
-                        Text("→", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                        WorkflowStep("02", "Execute", "Within permission")
-                        Text("→", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                        WorkflowStep("03", "Audit", "Verify & log")
+                        Text(if (state.isSaving) "Saving…" else "Save to my workspace")
                     }
-                    Surface(
-                        color = Color(0xFF26321A),
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Text(
-                            "Ready for the next authorized mission",
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            color = Color(0xFFD6FF4A),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
+                    Text(
+                        "This is a local task inbox, not an AI response. AI chat will be enabled only when a provider is securely connected.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
 
         item {
-            DashboardSectionCard(title = "AI PROVIDERS", trailing = "4 planned") {
-                ProviderLine("OpenAI", "Not connected")
-                ProviderLine("Gemini", "Not connected")
-                ProviderLine("Claude", "Not connected")
-                ProviderLine("Grok", "Not connected")
-                Text(
-                    "Provider adapters and secure credential flow are not implemented yet.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("MY TASKS", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("${state.tasks.count { !it.isCompleted }} open · ${state.tasks.count { it.isCompleted }} completed", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = viewModel::refresh) { Text("Refresh") }
             }
         }
 
-        item {
-            DashboardSectionCard(title = "RESEARCH LAB", trailing = "Planned") {
-                Text("Multi-agent research workspace", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(
-                    "Specialist agents will research, critique findings and share verified knowledge. No agents are executing in this scaffold.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        if (state.isLoading) {
+            item { Text("Loading your saved tasks…", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+
+        state.error?.let { message ->
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                    Text(message, modifier = Modifier.padding(14.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+                }
             }
         }
 
-        item {
-            DashboardSectionCard(title = "LEARNING CHAIN", trailing = "6 linked stages") {
-                Text(
-                    "RAG  →  Long-term Memory  →  Knowledge Graph  →  Fine-tuning  →  Evaluation Loop  →  Agentic Workflow",
-                    style = MaterialTheme.typography.bodyMedium,
-                    lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
-                )
-                Text(
-                    "Retrieval and memory do not update model weights; fine-tuning requires curated data and evaluation.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        state.notice?.let { message ->
+            item {
+                Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
             }
         }
 
-        item {
-            DashboardSectionCard(title = "MISSION QUEUE", trailing = "Not connected") {
-                Text("Mission execution is not active.", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(
-                    "The backend prototype can store queued missions, but the Android client is not connected and no agent executor is implemented.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        if (!state.isLoading && state.tasks.isEmpty()) {
+            item {
+                InfoCard("Your workspace is clear", "Add a task or idea above. It will remain on this device when you close and reopen the app.")
             }
         }
 
-        item {
-            DashboardSectionCard(title = "PRIVACY & CONTROL", trailing = "Local-first") {
-                Text("Cloud actions require explicit consent.", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(
-                    "Least privilege, allowlisted tools, approval gates and an auditable execution history remain core requirements.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        items(state.tasks, key = { it.id }) { task ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = task.isCompleted,
+                        onCheckedChange = { checked -> viewModel.setCompleted(task, checked) }
+                    )
+                    Column(modifier = Modifier.weight(1f).padding(start = 6.dp)) {
+                        Text(
+                            task.title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (task.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            if (task.isCompleted) "Completed" else "Open",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(onClick = { viewModel.deleteTask(task) }) { Text("Delete") }
+                }
             }
         }
     }
