@@ -1,7 +1,7 @@
 package com.cgptlite.app.data
 
 import com.cgptlite.app.home.HomeTask
-import com.cgptlite.app.home.HomeTaskStore
+import com.cgptlite.app.data.local.LocalWorkspaceDatabase
 import com.cgptlite.app.home.KnowledgeNote
 import com.cgptlite.app.home.ResearchMission
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +27,7 @@ interface WorkspaceRepository {
 }
 
 class LocalWorkspaceRepository(
-    private val store: HomeTaskStore
+    private val store: LocalWorkspaceDatabase
 ) : WorkspaceRepository {
     override suspend fun tasks() = withContext(Dispatchers.IO) { store.listTasks() }
     override suspend fun addTask(title: String) {
