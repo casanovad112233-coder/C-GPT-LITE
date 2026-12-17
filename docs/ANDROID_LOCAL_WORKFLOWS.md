@@ -11,7 +11,7 @@
 | AI Hub | Choose a preferred provider | App-private SharedPreferences | Preference only; no adapter, API key or connection |
 | R&D | Create and delete a research mission plan | `research_missions` | Status is `PLANNED`; no BOT execution, scheduling or backend submission |
 | Knowledge | Create and delete a note | `knowledge_notes` | Local notes only; no cloud indexing, RAG or source verification |
-| Settings | Inspect storage, privacy, network and recovery boundaries | Read-only status information | Export/restore, account, sync and remote connection are not implemented |
+| Settings | Inspect storage/privacy/network status and export local data to a user-selected JSON file | Versioned JSON snapshot of tasks, research plans and notes | Import/restore, account, sync and remote connection are not implemented |
 
 ## Local database
 
@@ -51,6 +51,6 @@ SQLite is intentionally retained for this migration because the current app alre
 1. Confirm Android CI build, unit tests and emulator tests all pass.
 2. Run on a physical Android phone; inspect keyboard, scrolling, font scaling, navigation and lifecycle.
 3. Add automated ViewModel error/retry tests and database restart/reopen tests.
-4. Implement user-requested export/restore before advertising the local store as backup-safe.
+4. Implement and test JSON import/restore with conflict preview before advertising the local store as fully recoverable.
 5. Implement real AI chat only after a secure provider connection path exists.
 6. Keep backend/BOT execution disabled until authentication, ownership, permissions and audit are implemented.
