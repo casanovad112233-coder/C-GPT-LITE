@@ -32,7 +32,7 @@ SQLite is intentionally retained for this migration because the current app alre
 - Loading and empty states are rendered per local workflow.
 - Read failures show a retry action.
 - Write failures retain the current in-memory list and show an error; existing records are not deliberately cleared.
-- The app does not currently have a remote service, so there is no misleading "online" indicator or fake offline-to-online retry.
+- Drafts are cleared only after a successful local write; failed writes keep the user's input available for retry. The app does not currently have a remote service, so there is no misleading "online" indicator or fake offline-to-online retry.
 - Do not uninstall or clear app storage while relying on these records. Export/restore is not implemented.
 
 ## Automated test coverage added
