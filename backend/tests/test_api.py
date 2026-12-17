@@ -46,3 +46,37 @@ def test_mission_rejects_whitespace_only_fields(tmp_path, monkeypatch):
     assert response.status_code == 422
     response = client.post("/api/v1/missions", headers=headers, json={"title": "A valid title", "objective": "   "})
     assert response.status_code == 422
+
+
+def test_mission_list_is_paginated_and_stably_ordered(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    headers = {"Authorization": "Bearer test-token"}
+    ids = []
+    for index in range(5):
+        response = client.post(
+            "/api/v1/missions",
+            headers=headers,
+            json={"title": f"Mission {index}", "objective": f"Objective {index}"},
+        )
+        assert response.status_code == 201
+        ids.append(response.json()["id"])
+
+    first_page = client.get("/api/v1/missions?limit=2", headers=headers)
+    second_page = client.get("/api/v1/missions?limit=2&offset=2", headers=headers)
+    final_page = client.get("/api/v1/missions?limit=2&offset=4", headers=headers)
+
+    assert first_page.status_code == second_page.status_code == final_page.status_code == 200
+    first_ids = [item["id"] for item in first_page.json()]
+    second_ids = [item["id"] for item in second_page.json()]
+    final_ids = [item["id"] for item in final_page.json()]
+    assert len(first_ids) == len(second_ids) == 2
+    assert len(final_ids) == 1
+    assert len(set(first_ids + second_ids + final_ids)) == 5
+
+
+def test_mission_list_rejects_unbounded_page_sizes(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    headers = {"Authorization": "Bearer test-token"}
+    assert client.get("/api/v1/missions?limit=0", headers=headers).status_code == 422
+    assert client.get("/api/v1/missions?limit=101", headers=headers).status_code == 422
+    assert client.get("/api/v1/missions?offset=-1", headers=headers).status_code == 422
