@@ -117,7 +117,7 @@ fun HomeScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Checkbox(
-                        modifier = Modifier.semantics { contentDescription = "Mark ${task.title} complete" },
+                        modifier = Modifier.semantics { contentDescription = if (task.isCompleted) "Task completed: ${task.title}" else "Mark ${task.title} complete" },
                         checked = task.isCompleted,
                         onCheckedChange = { viewModel.setCompleted(task, it) }
                     )
