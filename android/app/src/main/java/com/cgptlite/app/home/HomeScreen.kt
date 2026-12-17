@@ -28,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -114,7 +116,11 @@ fun HomeScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Checkbox(checked = task.isCompleted, onCheckedChange = { viewModel.setCompleted(task, it) })
+                    Checkbox(
+                        modifier = Modifier.semantics { contentDescription = "Mark ${task.title} complete" },
+                        checked = task.isCompleted,
+                        onCheckedChange = { viewModel.setCompleted(task, it) }
+                    )
                     Column(modifier = Modifier.weight(1f).padding(start = 6.dp)) {
                         Text(task.title, style = MaterialTheme.typography.bodyLarge)
                         Text(if (task.isCompleted) "Completed" else "Open", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
