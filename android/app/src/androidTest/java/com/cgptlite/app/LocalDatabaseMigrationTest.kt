@@ -9,7 +9,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
-import java.io.File
 import java.util.UUID
 
 class LocalDatabaseMigrationTest {
