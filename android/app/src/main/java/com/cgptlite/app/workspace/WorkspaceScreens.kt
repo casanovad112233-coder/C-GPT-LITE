@@ -77,7 +77,7 @@ fun ResearchScreen(viewModel: WorkspaceViewModel, modifier: Modifier = Modifier)
         }
         state.notice?.let { notice -> item { Text(notice, color = MaterialTheme.colorScheme.primary) } }
         item { Text("MISSION QUEUE · LOCAL PLANS", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
-        if (!state.isLoading && state.missions.isEmpty()) item { Text("No mission plans yet. Create one above.") }
+        if (!state.isLoading && state.error == null && state.missions.isEmpty()) item { Text("No mission plans yet. Create one above.") }
         items(state.missions, key = { "mission-${it.id}" }) { mission ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Row(Modifier.fillMaxWidth().padding(14.dp)) {
@@ -152,7 +152,7 @@ fun KnowledgeScreen(viewModel: WorkspaceViewModel, modifier: Modifier = Modifier
         }
         state.notice?.let { notice -> item { Text(notice, color = MaterialTheme.colorScheme.primary) } }
         item { Text("SAVED NOTES", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
-        if (!state.isLoading && state.notes.isEmpty()) item { Text("No notes saved yet.") }
+        if (!state.isLoading && state.error == null && state.notes.isEmpty()) item { Text("No notes saved yet.") }
         items(state.notes, key = { "note-${it.id}" }) { note ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
