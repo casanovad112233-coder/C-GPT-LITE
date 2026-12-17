@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
 
+# Keep only the newest validation run for each branch; stale queued runs waste CI capacity.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
