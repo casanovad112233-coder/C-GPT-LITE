@@ -233,6 +233,22 @@ private fun HomeScreen(
             }
         }
     }
+    pendingDelete?.let { task ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("Delete this task?") },
+            text = { Text("\""+task.title+"\" will be permanently removed from this device.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteTask(task)
+                    pendingDelete = null
+                }) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) { Text("Keep task") }
+            }
+        )
+    }
 }
 
 @Composable
@@ -385,20 +401,4 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    pendingDelete?.let { task ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete this task?") },
-            text = { Text("\"$\" + task.title + "\" will be permanently removed from this device.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.deleteTask(task)
-                    pendingDelete = null
-                }) { Text("Delete") }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) { Text("Keep task") }
-            }
-        )
-    }
 }
