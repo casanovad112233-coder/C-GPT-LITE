@@ -1,5 +1,7 @@
 package com.cgptlite.app.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,12 +10,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,8 +25,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.cgptlite.app.workspace.WorkspaceViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AiHubScreen(modifier: Modifier = Modifier) {
@@ -73,7 +82,31 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier) {
+fun SettingsScreen(viewModel: WorkspaceViewModel, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var exportMessage by remember { mutableStateOf<String?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) {
+            exportMessage = "Export cancelled. No data was changed."
+        } else {
+            scope.launch {
+                try {
+                    val snapshot = viewModel.exportSnapshot()
+                    withContext(Dispatchers.IO) {
+                        val output = context.contentResolver.openOutputStream(uri)
+                            ?: error("Could not open the selected export destination.")
+                        output.bufferedWriter(Charsets.UTF_8).use { it.write(snapshot) }
+                    }
+                    exportMessage = "Backup exported. Store the file somewhere safe."
+                } catch (error: Exception) {
+                    exportMessage = error.message ?: "Could not export local data. Your database was not changed."
+                }
+            }
+        }
+    }
     Column(
         modifier = modifier.fillMaxSize().padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -85,6 +118,11 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 Text("Tasks, research plans and notes are stored in the app-private SQLite database on this device. They are not synced to a server.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 Text("Provider preference is stored locally. No provider credentials are stored by this build.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(
+                    onClick = { exportLauncher.launch("cgpt-lite-local-backup.json") },
+                    modifier = Modifier.fillMaxWidth().testTag("export_local_data")
+                ) { Text("Export local data (JSON)") }
+                exportMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
             }
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
@@ -96,7 +134,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Data safety", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("Do not uninstall or clear app storage if you need the locally saved data. Export/restore is not implemented yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Export creates a JSON backup of tasks, research plans and notes. Restore/import is not implemented yet. Do not uninstall or clear app storage until you have verified your exported backup.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
