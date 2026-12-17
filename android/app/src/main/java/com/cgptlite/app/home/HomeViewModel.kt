@@ -1,16 +1,16 @@
 package com.cgptlite.app.home
 
 import android.content.Context
+import com.cgptlite.app.data.LocalWorkspaceRepository
+import com.cgptlite.app.data.WorkspaceRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private suspend fun <T> safely(block: suspend () -> T): Result<T> = try {
     Result.success(block())
@@ -28,7 +28,7 @@ data class HomeUiState(
     val notice: String? = null
 )
 
-class HomeViewModel(private val store: HomeTaskStore) : ViewModel() {
+class HomeViewModel(private val repository: WorkspaceRepository) : ViewModel() {
     private val _state = MutableStateFlow(HomeUiState())
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
 
@@ -39,7 +39,7 @@ class HomeViewModel(private val store: HomeTaskStore) : ViewModel() {
     fun refresh() {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, error = null)
-            safely { withContext(Dispatchers.IO) { store.listTasks() } }
+            safely { repository.tasks() }
                 .onSuccess { tasks ->
                     _state.value = _state.value.copy(tasks = tasks, isLoading = false)
                 }
@@ -61,10 +61,8 @@ class HomeViewModel(private val store: HomeTaskStore) : ViewModel() {
         _state.value = _state.value.copy(isSaving = true, error = null, notice = null)
         viewModelScope.launch {
             safely {
-                withContext(Dispatchers.IO) {
-                    store.addTask(title)
-                    store.listTasks()
-                }
+                repository.addTask(title)
+                repository.tasks()
             }.onSuccess { tasks ->
                 _state.value = _state.value.copy(tasks = tasks, isSaving = false, notice = "Task saved on this device.")
             }.onFailure { error ->
@@ -76,10 +74,8 @@ class HomeViewModel(private val store: HomeTaskStore) : ViewModel() {
     fun setCompleted(task: HomeTask, completed: Boolean) {
         viewModelScope.launch {
             safely {
-                withContext(Dispatchers.IO) {
-                    check(store.setCompleted(task.id, completed)) { "This task is no longer available." }
-                    store.listTasks()
-                }
+                repository.setTaskCompleted(task.id, completed)
+                repository.tasks()
             }.onSuccess { tasks ->
                 _state.value = _state.value.copy(tasks = tasks, error = null, notice = null)
             }.onFailure { error ->
@@ -91,10 +87,8 @@ class HomeViewModel(private val store: HomeTaskStore) : ViewModel() {
     fun deleteTask(task: HomeTask) {
         viewModelScope.launch {
             safely {
-                withContext(Dispatchers.IO) {
-                    check(store.deleteTask(task.id)) { "This task is no longer available." }
-                    store.listTasks()
-                }
+                repository.deleteTask(task.id)
+                repository.tasks()
             }.onSuccess { tasks ->
                 _state.value = _state.value.copy(tasks = tasks, error = null, notice = "Task deleted.")
             }.onFailure { error ->
@@ -110,7 +104,7 @@ class HomeViewModelFactory(context: Context) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(HomeViewModel::class.java)) {
-            return HomeViewModel(HomeTaskStore(appContext)) as T
+            return HomeViewModel(LocalWorkspaceRepository(HomeTaskStore(appContext))) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
