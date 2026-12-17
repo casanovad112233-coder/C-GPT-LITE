@@ -17,15 +17,15 @@
 ### Verified current state
 
 - Android project is an early Kotlin/Jetpack Compose scaffold with five navigation tabs.
-- `MainActivity.kt` still contains the navigation and screen composition in one large file. Home now has a persistent local task inbox (capture, complete, delete with confirmation); AI chat is still not implemented.
+- `MainActivity.kt` is now a small app host/navigation router. Home, R&D/Knowledge and AI Hub/Settings UI are extracted into feature files. Home task capture, R&D mission planning and Knowledge notes use a local repository backed by versioned SQLite. AI chat is still not implemented.
 - AI Hub lists four providers, but all are shown as not connected. Backend provider endpoint reports `adapter_pending`.
-- R&D and Knowledge are explanatory/static screens. The Android client does not submit missions to the backend and there is no agent executor.
+- R&D now supports creating and deleting local mission plans; status is explicitly `PLANNED` and no BOT/backend execution occurs. Knowledge supports creating and deleting local notes. Neither is cloud indexed or synchronized.
 - Settings URL field is session-only. Its connection-test button is disabled. No secure credential-entry/storage flow exists.
 - Backend is a small FastAPI + SQLite mission queue. It can store and list queued missions; it does not execute them.
 - Backend uses one process-wide bearer token and one shared missions table. There is no user identity or per-user ownership.
 - Backend mission listing now has bounded offset pagination (F-010); CI confirmation is pending. No rate limiting, quotas, retention/deletion policy, or tenant isolation is implemented.
-- Home task-input unit-test source has been added, but CI has not yet confirmed execution. Compose UI/instrumentation tests remain absent.
-- Gradle Wrapper files are absent. CI installs Gradle 9.6.0 directly.
+- Four Home input-validation unit tests exist. Compose UI tests now cover all five navigation destinations, Home task capture, R&D mission creation and Knowledge note creation. Emulator execution is wired into Android CI but has not yet been confirmed.
+- Gradle Wrapper files are absent. CI installs Gradle 9.6.0 directly; a standard local `./gradlew` build is still unavailable.
 - Android manifest currently has no `INTERNET` permission. This must be addressed before Android networking is enabled.
 - CI at this commit: Backend CI passed. Android build and unit-test command succeeded, but the unit-test task was NO-SOURCE; APK upload failed because GitHub Actions artifact storage quota was exhausted. Therefore Android CI overall is failed and no artifact was published by that run.
 - No emulator/device screenshot or runtime usability test was performed in this audit.
@@ -77,7 +77,7 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 | F-012 | VERIFIED GAP | No retention, export and deletion controls for backend data | Users cannot govern stored mission data | Documented retention; authenticated export/delete; deletion verification and audit |
 | F-013 | VERIFIED GAP | No Android secure credential flow; Settings field is session-only | Provider/backend credentials cannot be safely managed | Secrets never enter logs/source/plain preferences; storage threat model and encryption tests pass |
 | F-014 | VERIFIED GAP | No real Android-to-backend integration | Backend queue and Android UI are disconnected | Authenticated API contract integration test creates, lists, cancels/updates supported mission states |
-| F-015 | PARTIAL — UNIT TEST SOURCE ADDED; CI PENDING | Home task validation unit tests now exist; Compose UI/instrumentation coverage is still missing. | Core interaction regressions may still escape detection | Unit tests execute in CI; add ViewModel, SQLite store, Compose navigation and critical workflow tests |
+| F-015 | PARTIAL — UI TESTS ADDED; EMULATOR CI PENDING | Four input-validation unit tests and Compose UI tests for navigation, Home capture, R&D mission creation and Knowledge note creation are now in source. | Tests may still expose lifecycle, persistence or semantics issues | Android CI must execute unit and emulator UI tests; add DB migration/restart and ViewModel failure tests |
 | F-016 | VERIFIED GAP | Android CI artifact upload failed due GitHub storage quota | Reviewers cannot download that run's APK | Artifact path works after quota is available, or a verified alternate distribution path is documented; build and upload outcomes reported separately |
 | F-017 | VERIFIED GAP | Gradle Wrapper absent | Local builds are not reproducible by a standard wrapper command | Checked-in wrapper scripts/JAR/properties, pinned distribution and clean-machine build pass |
 | F-018 | VERIFIED GAP | No real device/emulator visual or functional QA evidence | Layout, navigation, keyboard, scrolling and lifecycle issues remain unknown | Evidence from at least one supported phone emulator/device; screenshots plus test checklist |
@@ -88,9 +88,9 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 
 | ID | Status | Problem / missing part | User impact | Acceptance / proof required |
 |---|---|---|---|---|
-| F-021 | VERIFIED GAP | UI/navigation/business logic concentrated in MainActivity.kt | Hard to maintain and test safely | Split navigation, screens, ViewModels, state, domain and data layers |
-| F-022 | VERIFIED GAP | No repository/use-case architecture or dependency injection | Provider/storage/backend changes will couple UI to implementation | Interfaces and DI tested with fake implementations |
-| F-023 | VERIFIED GAP | No Room/DataStore/local persistence layer | No durable offline-first workspace/settings | Database migrations, settings persistence, backup/export policy and offline tests |
+| F-021 | PARTIAL — MAINACTIVITY DECOMPOSED | MainActivity now hosts app setup/navigation only; Home, workspace and control screens live in feature files. | Architecture is easier to isolate, but further package/domain separation remains | Keep Activity thin; test navigation and feature boundaries; move theme/navigation to dedicated packages later |
+| F-022 | PARTIAL — REPOSITORY BOUNDARY ADDED | WorkspaceRepository and LocalWorkspaceRepository isolate SQLite from ViewModels; factories still provide manual dependency construction. | Storage can be replaced/tested without UI knowing SQLite, but no DI framework/use-case layer yet | Add fake repository ViewModel tests and introduce DI only when provider/network graph needs it |
+| F-023 | PARTIAL — VERSIONED SQLITE WORKSPACE | Existing `cgpt_home.db` upgraded from schema v1 to v2 without rebuilding `home_tasks`; new `research_missions` and `knowledge_notes` tables added. Provider preference uses app-private SharedPreferences. | Home tasks are preserved; R&D plans and Knowledge notes persist locally. No backup/export/restore or cloud sync yet. | Verify v1→v2 migration with instrumentation tests, restart persistence, export/restore policy and failure recovery |
 | F-024 | VERIFIED GAP | No model selector/router or capability registry | Users cannot choose models or understand task routing | Visible model/provider choice; routing decision and fallback are explainable |
 | F-025 | VERIFIED GAP | No model comparison workflow | Planned AI Hub capability is absent | Same prompt can be compared across selected models with provider/model metadata |
 | F-026 | VERIFIED GAP | No source/citation display or source verification UI | Research evidence cannot be inspected | Citations open source, show excerpt/date and map claims to evidence |
@@ -101,7 +101,7 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 | F-031 | VERIFIED GAP | No onboarding/demo/provider setup journey | New user may not reach first successful task | Guided demo without key; explain BYOK/hosted; connect one provider and complete task |
 | F-032 | VERIFIED GAP | No explicit usage/cost/budget transparency | Users cannot predict or control provider spend | Display actual provider usage when available; mark estimates; enforce configurable limits |
 | F-033 | VERIFIED GAP | No account/session lifecycle or token refresh/revocation design | Secure multi-device service use is not ready | Auth lifecycle, expiry, revoke, sign-out and recovery tested |
-| F-034 | VERIFIED GAP | No structured mission lifecycle, cancellation, retry or approval UI | Queue status alone is not usable orchestration | Created/queued/running/paused/completed/failed/cancelled states and transitions validated |
+| F-034 | PARTIAL — LOCAL PLANNING ONLY | R&D can create/list/delete local `PLANNED` mission records; there is no remote submission, scheduler, executor, cancellation or approval. | Users can preserve research intentions without a false claim that a BOT is running | Implement execution only after authenticated backend, permission engine, lifecycle and audit are ready |
 | F-035 | VERIFIED GAP | No immutable/auditable action history | User cannot reconstruct what BOTs did | Record actor, task, tool, input/output references, approval, timestamps and outcome |
 | F-036 | VERIFIED GAP | No prompt-injection/tool policy enforcement in an execution layer | Future bots/tools could follow hostile retrieved content | Untrusted-content boundary, allowlists, schema validation and permission checks tested outside prompts |
 | F-037 | VERIFIED GAP | No notification/scheduling/resume workflow | Long-running work cannot reliably notify or resume | User-controlled notifications, schedules, pause/resume and missed-run handling |
@@ -392,3 +392,16 @@ A feature can be marked **DONE** only when all are true:
 
 - Bounded `limit`/ `offset` and stable ordering implemented.
 - Six backend tests passed in a prior isolated local execution; GitHub CI for the current branch head remains the authoritative follow-up.
+
+
+---
+
+## 6. Implementation log — 2026-12-18 workspace architecture pass
+
+- **H-002 — MainActivity decomposition:** extracted Home UI to `home/HomeScreen.kt`, R&D and Knowledge to `workspace/WorkspaceScreens.kt`, and AI Hub/Settings to `settings/ControlScreens.kt`. MainActivity now creates ViewModels and routes the five tabs.
+- **H-003 — Local repository boundary:** added `WorkspaceRepository` and `LocalWorkspaceRepository`; SQLite calls run on `Dispatchers.IO`. HomeViewModel now depends on the interface rather than SQLite directly.
+- **H-004 — Versioned local workspace storage:** kept the existing database filename `cgpt_home.db`; increased schema version 1→2; retained `home_tasks`; added `research_missions` and `knowledge_notes` using additive migration. Existing task data is not intentionally dropped or rebuilt.
+- **H-005 — Real local workflows:** R&D can save/delete local mission plans (always labelled PLANNED, not executed); Knowledge can save/delete local notes; AI Hub can save a preferred provider locally (not a connection); Settings explains local-only/offline and data-loss boundaries.
+- **H-006 — Compose interaction tests:** added emulator tests for all five destinations, Home task capture, R&D mission creation and Knowledge note creation. Android CI now includes an emulator step for `connectedDebugAndroidTest`.
+- **Verification status at authoring:** GitHub Actions has not yet reported the new Android build + unit + emulator test chain. Source changes are committed to `audit/fix`; do not mark H-002–H-006 fully verified until CI passes and a real device/emulator review is completed.
+- **Known gaps:** no AI chat/provider adapter, no BOT executor, no cloud sync, no export/restore, no Room/DataStore adoption, no Gradle Wrapper, and no real device visual QA. SQLite is intentionally used for this incremental migration because the app already stores user tasks in that database; introducing Room now would add a second schema migration risk before the current data has migration tests.
