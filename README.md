@@ -25,4 +25,4 @@ Run tests with `PYTHONPATH=. pytest -q` from `backend/`.
 
 ## Current status
 
-This repository is an early engineering scaffold, not a production-ready AI agent. Provider integrations, secure Android credential storage, local model runtime, and actual mission execution remain future work. See [Architecture](docs/ARCHITECTURE.md).
+This repository is an early engineering scaffold, not a production-ready AI agent. Provider integrations, secure Android credential storage, local model runtime, and actual mission execution remain future work. See [Architecture](docs/ARCHITECTURE.md) and the [Product Strategy & Market Review](docs/PRODUCT_STRATEGY.md).
