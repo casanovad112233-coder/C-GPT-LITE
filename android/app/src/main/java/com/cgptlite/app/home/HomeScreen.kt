@@ -108,7 +108,7 @@ fun HomeScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
             }
         }
         state.notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) } }
-        if (!state.isLoading && state.tasks.isEmpty()) {
+        if (!state.isLoading && state.error == null && state.tasks.isEmpty()) {
             item {
                 Text("No tasks yet. Add your first task above.", modifier = Modifier.testTag("home_empty_state"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
