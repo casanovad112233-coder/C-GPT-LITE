@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Card
@@ -44,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -110,6 +112,7 @@ private fun HomeScreen(
     viewModel: HomeViewModel
 ) {
     var draft by rememberSaveable { mutableStateOf("") }
+    var pendingDelete by remember { mutableStateOf<com.cgptlite.app.home.HomeTask?>(null) }
     val state by viewModel.state.collectAsState()
 
     LazyColumn(
@@ -225,7 +228,7 @@ private fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    TextButton(onClick = { viewModel.deleteTask(task) }) { Text("Delete") }
+                    TextButton(onClick = { pendingDelete = task }) { Text("Delete") }
                 }
             }
         }
@@ -380,5 +383,22 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
         Button(onClick = { /* Intentionally disabled until secure connection flow exists. */ }, enabled = false) {
             Text("Test connection — not available yet")
         }
+    }
+
+    pendingDelete?.let { task ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("Delete this task?") },
+            text = { Text("\"$\" + task.title + "\" will be permanently removed from this device.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteTask(task)
+                    pendingDelete = null
+                }) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) { Text("Keep task") }
+            }
+        )
     }
 }
