@@ -1,6 +1,6 @@
 # C~GPT-LITE — Master Need-Fix Register & Complete App Tree
 
-**Audit snapshot:** 2026-12-18  
+**Audit snapshot:** 2026-12-18 (updated during F-010 implementation)  
 **Repository:** `casanovad112233-coder/C-GPT-LITE`  
 **Audited ref:** `audit/fix`  
 **Audited commit:** `50f514824a12444602357985b649d95d52227fdf`  
@@ -71,7 +71,7 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 | F-007 | VERIFIED GAP | No independent verification or contradiction checks | A model can approve its own unsupported output | High-impact outputs go through a separate verifier or defined fallback; disagreement is surfaced |
 | F-008 | VERIFIED GAP | No self-healing/error-intelligence engine | Errors cannot be diagnosed and safely recovered by the product | Failure is classified, root cause/evidence recorded, safe retry/rollback offered; no silent policy/code changes |
 | F-009 | VERIFIED GAP | Backend has one shared bearer token and no user/tenant ownership | Not safe for public multi-user use; users could share access to the same mission store | Per-user identity, authorization and ownership tests prove cross-user isolation |
-| F-010 | VERIFIED GAP | Backend mission list has no pagination or bounded query | Data volume can degrade service and expose too much data per request | Cursor/limit pagination, maximum page size and stable ordering are tested |
+| F-010 | FIXED — CI PENDING | Backend mission list now accepts bounded `limit` (1–100) and `offset` (0–1,000,000), with deterministic timestamp+ID ordering | Prevents unbounded result sets; offset pagination still has deep-page cost and is not a tenant boundary | Backend tests cover multiple pages, uniqueness, bounds and validation; CI must pass |
 | F-011 | VERIFIED GAP | No backend rate limits, quotas or request budgets | Abuse and unexpected cost/resource use are uncontrolled | Per-user/IP limits, payload limits, concurrency controls and budget behavior are tested |
 | F-012 | VERIFIED GAP | No retention, export and deletion controls for backend data | Users cannot govern stored mission data | Documented retention; authenticated export/delete; deletion verification and audit |
 | F-013 | VERIFIED GAP | No Android secure credential flow; Settings field is session-only | Provider/backend credentials cannot be safely managed | Secrets never enter logs/source/plain preferences; storage threat model and encryption tests pass |
