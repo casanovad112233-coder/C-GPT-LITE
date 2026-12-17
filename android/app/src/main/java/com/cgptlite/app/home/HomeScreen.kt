@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,9 @@ fun HomeScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
     var draft by rememberSaveable { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<HomeTask?>(null) }
     val state by viewModel.state.collectAsState()
+    LaunchedEffect(state.notice) {
+        if (state.notice == "Task saved on this device.") draft = ""
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -71,7 +75,6 @@ fun HomeScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
                     Button(
                         onClick = {
                             viewModel.addTask(draft)
-                            draft = ""
                         },
                         modifier = Modifier.fillMaxWidth().testTag("home_task_save"),
                         enabled = draft.isNotBlank() && !state.isSaving
