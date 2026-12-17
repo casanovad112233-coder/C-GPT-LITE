@@ -18,6 +18,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,9 @@ import androidx.compose.ui.unit.dp
 fun ResearchScreen(viewModel: WorkspaceViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsState()
     var missionTitle by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(state.notice) {
+        if (state.notice?.startsWith("Mission saved locally") == true) missionTitle = ""
+    }
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -52,7 +56,7 @@ fun ResearchScreen(viewModel: WorkspaceViewModel, modifier: Modifier = Modifier)
                         supportingText = { Text("${missionTitle.length}/200") }
                     )
                     Button(
-                        onClick = { viewModel.addMission(missionTitle); missionTitle = "" },
+                        onClick = { viewModel.addMission(missionTitle) },
                         enabled = missionTitle.isNotBlank() && !state.isSaving,
                         modifier = Modifier.fillMaxWidth().testTag("mission_save")
                     ) { Text("Save mission plan") }
@@ -93,6 +97,12 @@ fun KnowledgeScreen(viewModel: WorkspaceViewModel, modifier: Modifier = Modifier
     val state by viewModel.state.collectAsState()
     var title by rememberSaveable { mutableStateOf("") }
     var body by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(state.notice) {
+        if (state.notice == "Note saved on this device.") {
+            title = ""
+            body = ""
+        }
+    }
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -122,7 +132,7 @@ fun KnowledgeScreen(viewModel: WorkspaceViewModel, modifier: Modifier = Modifier
                         supportingText = { Text("${body.length}/20,000") }
                     )
                     Button(
-                        onClick = { viewModel.addNote(title, body); title = ""; body = "" },
+                        onClick = { viewModel.addNote(title, body) },
                         enabled = title.isNotBlank() && body.isNotBlank() && !state.isSaving,
                         modifier = Modifier.fillMaxWidth().testTag("knowledge_save")
                     ) { Text("Save note on device") }
