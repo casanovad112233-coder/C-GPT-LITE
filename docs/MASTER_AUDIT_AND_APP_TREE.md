@@ -3,7 +3,8 @@
 **Audit snapshot:** 2026-12-18 (updated during F-010 implementation)  
 **Repository:** `casanovad112233-coder/C-GPT-LITE`  
 **Audited ref:** `audit/fix`  
-**Audited commit:** `50f514824a12444602357985b649d95d52227fdf`  
+**Initial audit baseline commit:** `50f514824a12444602357985b649d95d52227fdf`  
+**Live branch head:** tracked by PR #1; this document is updated as fixes land.  
 **PR:** #1 — Draft/Open, targets `main`; NOT merged.  
 **Purpose:** A reviewable baseline for product scope, missing components, defects, ownership, acceptance criteria and release gates.
 
@@ -316,7 +317,7 @@ Missing from current tree: Gradle Wrapper; Android test source sets; navigation/
 
 ---
 
-## 8. CI and build evidence at the audited commit
+## 8. CI and build evidence at the initial audit baseline
 
 **F-010 follow-up:** The updated backend implementation and six-test suite were executed in an isolated local test directory using the same implementation/test contents committed to this branch: `6 passed`. This is a local verification, not yet a GitHub Actions run. The full CI result remains pending.
 
@@ -365,7 +366,7 @@ A feature can be marked **DONE** only when all are true:
 
 ## 11. Audit limitations and next decisions
 
-- This audit used the repository tree, source files, PR metadata and GitHub Actions logs for the audited commit.
+- The initial audit used the repository tree, source files, PR metadata and GitHub Actions logs at the baseline commit above. Subsequent implementation entries are recorded separately in this document.
 - No physical-device/emulator session, screenshot inspection, penetration test, provider account test or load test was performed.
 - The precise eight BOT roles are unknown in the inspected source and require the product owner's approved definitions.
 - Public release, hosted billing, local model target devices and bot-created-bot authority remain undecided.
