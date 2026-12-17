@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cgptlite.app.workspace.WorkspaceViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -100,6 +101,8 @@ fun SettingsScreen(viewModel: WorkspaceViewModel, modifier: Modifier = Modifier)
                         output.bufferedWriter(Charsets.UTF_8).use { it.write(snapshot) }
                     }
                     exportMessage = "Backup exported. Store the file somewhere safe."
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (error: Exception) {
                     exportMessage = error.message ?: "Could not export local data. Your database was not changed."
                 }
