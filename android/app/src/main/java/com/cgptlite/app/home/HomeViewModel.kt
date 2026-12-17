@@ -75,7 +75,7 @@ class HomeViewModel(private val store: HomeTaskStore) : ViewModel() {
 
     fun setCompleted(task: HomeTask, completed: Boolean) {
         viewModelScope.launch {
-            runCatching {
+            safely {
                 withContext(Dispatchers.IO) {
                     check(store.setCompleted(task.id, completed)) { "This task is no longer available." }
                     store.listTasks()
@@ -90,7 +90,7 @@ class HomeViewModel(private val store: HomeTaskStore) : ViewModel() {
 
     fun deleteTask(task: HomeTask) {
         viewModelScope.launch {
-            runCatching {
+            safely {
                 withContext(Dispatchers.IO) {
                     check(store.deleteTask(task.id)) { "This task is no longer available." }
                     store.listTasks()
