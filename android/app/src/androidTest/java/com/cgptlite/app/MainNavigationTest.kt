@@ -30,6 +30,7 @@ class MainNavigationTest {
 
         composeRule.onNodeWithTag("nav_settings").performClick()
         composeRule.onNodeWithText("Storage & privacy").assertIsDisplayed()
+        composeRule.onNodeWithTag("export_local_data").assertIsDisplayed()
 
         composeRule.onNodeWithTag("nav_home").performClick()
         composeRule.onNodeWithText("Your daily workspace").assertIsDisplayed()
