@@ -73,7 +73,7 @@ internal fun CgptLiteApp() {
                     AppTab.AI_HUB -> AiHubScreen(screenModifier)
                     AppTab.R_AND_D -> ResearchScreen(workspaceViewModel, screenModifier)
                     AppTab.KNOWLEDGE -> KnowledgeScreen(workspaceViewModel, screenModifier)
-                    AppTab.SETTINGS -> SettingsScreen(screenModifier)
+                    AppTab.SETTINGS -> SettingsScreen(workspaceViewModel, screenModifier)
                 }
             }
         }
