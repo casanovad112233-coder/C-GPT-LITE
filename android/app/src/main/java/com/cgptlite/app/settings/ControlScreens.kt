@@ -29,6 +29,7 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val preferences = remember { ProviderPreferenceStore(context) }
     var preferred by remember { mutableStateOf(preferences.preferredProvider()) }
+    var saveError by remember { mutableStateOf<String?>(null) }
     val providers = listOf("OpenAI", "Gemini", "Claude", "Grok")
 
     Column(
@@ -45,8 +46,13 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
                         RadioButton(
                             selected = preferred == provider,
                             onClick = {
-                                preferences.setPreferredProvider(provider)
-                                preferred = provider
+                                try {
+                                    preferences.setPreferredProvider(provider)
+                                    preferred = provider
+                                    saveError = null
+                                } catch (error: Exception) {
+                                    saveError = error.message ?: "Could not save this preference."
+                                }
                             },
                             modifier = Modifier.testTag("provider_${provider.lowercase()}")
                         )
@@ -54,6 +60,7 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
                         Text("Not connected", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+                saveError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
