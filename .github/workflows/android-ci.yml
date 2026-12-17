@@ -34,6 +34,14 @@ jobs:
       - name: Build debug APK and run unit tests
         run: gradle :android:app:assembleDebug :android:app:testDebugUnitTest --no-daemon --stacktrace
 
+      - name: Run Compose UI tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          script: gradle :android:app:connectedDebugAndroidTest --no-daemon --stacktrace
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
