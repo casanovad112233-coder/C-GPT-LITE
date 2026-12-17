@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.cgptlite.app.data.LocalWorkspaceRepository
 import com.cgptlite.app.data.WorkspaceRepository
-import com.cgptlite.app.home.HomeTaskStore
+import com.cgptlite.app.data.local.LocalWorkspaceDatabase
 import com.cgptlite.app.home.KnowledgeNote
 import com.cgptlite.app.home.ResearchMission
 import kotlinx.coroutines.CancellationException
@@ -118,7 +118,7 @@ class WorkspaceViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(WorkspaceViewModel::class.java)) {
             return WorkspaceViewModel(
-                LocalWorkspaceRepository(HomeTaskStore(appContext))
+                LocalWorkspaceRepository(LocalWorkspaceDatabase(appContext))
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
