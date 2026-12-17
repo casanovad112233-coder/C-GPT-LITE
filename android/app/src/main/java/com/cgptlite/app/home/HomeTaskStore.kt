@@ -12,6 +12,20 @@ data class HomeTask(
     val isCompleted: Boolean
 )
 
+data class ResearchMission(
+    val id: Long,
+    val title: String,
+    val createdAt: Long,
+    val status: String
+)
+
+data class KnowledgeNote(
+    val id: Long,
+    val title: String,
+    val body: String,
+    val updatedAt: Long
+)
+
 object HomeTaskValidation {
     const val MAX_TITLE_LENGTH = 200
 
@@ -42,12 +56,107 @@ class HomeTaskStore(context: Context) : SQLiteOpenHelper(
             )
             """.trimIndent()
         )
+        createMissionTable(db)
+        createNoteTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Versioned migrations must preserve existing user data.
-        // No schema migration is required for database version 1.
+        // Keep home_tasks intact; add new tables without rebuilding existing user data.
+        if (oldVersion < 2) {
+            createMissionTable(db)
+            createNoteTable(db)
+        }
     }
+
+    private fun createMissionTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_MISSIONS (
+                $COLUMN_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COLUMN_TITLE TEXT NOT NULL,
+                $COLUMN_CREATED_AT INTEGER NOT NULL,
+                $COLUMN_STATUS TEXT NOT NULL DEFAULT 'PLANNED'
+            )
+            """.trimIndent()
+        )
+    }
+
+    private fun createNoteTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_NOTES (
+                $COLUMN_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COLUMN_TITLE TEXT NOT NULL,
+                $COLUMN_BODY TEXT NOT NULL,
+                $COLUMN_UPDATED_AT INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+    }
+
+    fun listMissions(): List<ResearchMission> {
+        val result = mutableListOf<ResearchMission>()
+        readableDatabase.query(
+            TABLE_MISSIONS,
+            arrayOf(COLUMN_ID, COLUMN_TITLE, COLUMN_CREATED_AT, COLUMN_STATUS),
+            null, null, null, null,
+            "$COLUMN_CREATED_AT DESC, $COLUMN_ID DESC"
+        ).use { cursor ->
+            while (cursor.moveToNext()) result += ResearchMission(
+                cursor.getLong(0), cursor.getString(1), cursor.getLong(2), cursor.getString(3)
+            )
+        }
+        return result
+    }
+
+    fun addMission(rawTitle: String): Long {
+        val title = HomeTaskValidation.normalizeTitle(rawTitle)
+            ?: throw IllegalArgumentException("Enter a mission of 1–200 characters.")
+        return writableDatabase.insertOrThrow(
+            TABLE_MISSIONS, null, ContentValues().apply {
+                put(COLUMN_TITLE, title)
+                put(COLUMN_CREATED_AT, System.currentTimeMillis())
+                put(COLUMN_STATUS, "PLANNED")
+            }
+        )
+    }
+
+    fun deleteMission(id: Long): Boolean =
+        writableDatabase.delete(TABLE_MISSIONS, "$COLUMN_ID = ?", arrayOf(id.toString())) == 1
+
+    fun listNotes(): List<KnowledgeNote> {
+        val result = mutableListOf<KnowledgeNote>()
+        readableDatabase.query(
+            TABLE_NOTES,
+            arrayOf(COLUMN_ID, COLUMN_TITLE, COLUMN_BODY, COLUMN_UPDATED_AT),
+            null, null, null, null,
+            "$COLUMN_UPDATED_AT DESC, $COLUMN_ID DESC"
+        ).use { cursor ->
+            while (cursor.moveToNext()) result += KnowledgeNote(
+                cursor.getLong(0), cursor.getString(1), cursor.getString(2), cursor.getLong(3)
+            )
+        }
+        return result
+    }
+
+    fun addNote(rawTitle: String, rawBody: String): Long {
+        val title = HomeTaskValidation.normalizeTitle(rawTitle)
+            ?: throw IllegalArgumentException("Enter a note title of 1–200 characters.")
+        val body = rawBody.trim()
+        require(body.isNotEmpty() && body.length <= 20_000) {
+            "Enter note content of 1–20,000 characters."
+        }
+        return writableDatabase.insertOrThrow(
+            TABLE_NOTES, null, ContentValues().apply {
+                put(COLUMN_TITLE, title)
+                put(COLUMN_BODY, body)
+                put(COLUMN_UPDATED_AT, System.currentTimeMillis())
+            }
+        )
+    }
+
+    fun deleteNote(id: Long): Boolean =
+        writableDatabase.delete(TABLE_NOTES, "$COLUMN_ID = ?", arrayOf(id.toString())) == 1
 
     fun listTasks(): List<HomeTask> {
         val tasks = mutableListOf<HomeTask>()
@@ -101,8 +210,13 @@ class HomeTaskStore(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "cgpt_home.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 2
         private const val TABLE_TASKS = "home_tasks"
+        private const val TABLE_MISSIONS = "research_missions"
+        private const val TABLE_NOTES = "knowledge_notes"
+        private const val COLUMN_STATUS = "status"
+        private const val COLUMN_BODY = "body"
+        private const val COLUMN_UPDATED_AT = "updated_at"
         private const val COLUMN_ID = "id"
         private const val COLUMN_TITLE = "title"
         private const val COLUMN_CREATED_AT = "created_at"
