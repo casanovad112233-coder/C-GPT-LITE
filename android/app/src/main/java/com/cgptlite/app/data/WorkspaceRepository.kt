@@ -6,6 +6,8 @@ import com.cgptlite.app.home.KnowledgeNote
 import com.cgptlite.app.home.ResearchMission
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Single boundary for durable, device-local workspace data.
@@ -24,6 +26,7 @@ interface WorkspaceRepository {
     suspend fun notes(): List<KnowledgeNote>
     suspend fun addNote(title: String, body: String)
     suspend fun deleteNote(id: Long)
+    suspend fun exportSnapshot(): String
 }
 
 class LocalWorkspaceRepository(
@@ -62,5 +65,41 @@ class LocalWorkspaceRepository(
         withContext(Dispatchers.IO) {
             check(store.deleteNote(id)) { "This note is no longer available." }
         }
+    }
+
+    override suspend fun exportSnapshot(): String = withContext(Dispatchers.IO) {
+        val root = JSONObject()
+            .put("format", "cgpt-lite-local-workspace")
+            .put("schema_version", 1)
+            .put("exported_at_epoch_ms", System.currentTimeMillis())
+
+        root.put("tasks", JSONArray().apply {
+            store.listTasks().forEach { task ->
+                put(JSONObject()
+                    .put("id", task.id)
+                    .put("title", task.title)
+                    .put("created_at", task.createdAt)
+                    .put("completed", task.isCompleted))
+            }
+        })
+        root.put("research_missions", JSONArray().apply {
+            store.listMissions().forEach { mission ->
+                put(JSONObject()
+                    .put("id", mission.id)
+                    .put("title", mission.title)
+                    .put("created_at", mission.createdAt)
+                    .put("status", mission.status))
+            }
+        })
+        root.put("knowledge_notes", JSONArray().apply {
+            store.listNotes().forEach { note ->
+                put(JSONObject()
+                    .put("id", note.id)
+                    .put("title", note.title)
+                    .put("body", note.body)
+                    .put("updated_at", note.updatedAt))
+            }
+        })
+        root.toString(2)
     }
 }
