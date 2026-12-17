@@ -2,6 +2,7 @@ package com.cgptlite.app.home
 
 import android.content.Context
 import com.cgptlite.app.data.LocalWorkspaceRepository
+import com.cgptlite.app.data.local.LocalWorkspaceDatabase
 import com.cgptlite.app.data.WorkspaceRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -104,7 +105,7 @@ class HomeViewModelFactory(context: Context) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(HomeViewModel::class.java)) {
-            return HomeViewModel(LocalWorkspaceRepository(HomeTaskStore(appContext))) as T
+            return HomeViewModel(LocalWorkspaceRepository(LocalWorkspaceDatabase(appContext))) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
