@@ -17,14 +17,14 @@
 ### Verified current state
 
 - Android project is an early Kotlin/Jetpack Compose scaffold with five navigation tabs.
-- `MainActivity.kt` contains the current navigation and screens in one large file. Home has dashboard/status cards, not a working chat composer.
+- `MainActivity.kt` still contains the navigation and screen composition in one large file. Home now has a persistent local task inbox (capture, complete, delete with confirmation); AI chat is still not implemented.
 - AI Hub lists four providers, but all are shown as not connected. Backend provider endpoint reports `adapter_pending`.
 - R&D and Knowledge are explanatory/static screens. The Android client does not submit missions to the backend and there is no agent executor.
 - Settings URL field is session-only. Its connection-test button is disabled. No secure credential-entry/storage flow exists.
 - Backend is a small FastAPI + SQLite mission queue. It can store and list queued missions; it does not execute them.
 - Backend uses one process-wide bearer token and one shared missions table. There is no user identity or per-user ownership.
-- Backend mission listing is unpaginated. No rate limiting, quotas, retention/deletion policy, or tenant isolation is implemented.
-- Android unit-test task reports **NO-SOURCE**. Compose UI/instrumentation tests are not present in the repository tree.
+- Backend mission listing now has bounded offset pagination (F-010); CI confirmation is pending. No rate limiting, quotas, retention/deletion policy, or tenant isolation is implemented.
+- Home task-input unit-test source has been added, but CI has not yet confirmed execution. Compose UI/instrumentation tests remain absent.
 - Gradle Wrapper files are absent. CI installs Gradle 9.6.0 directly.
 - Android manifest currently has no `INTERNET` permission. This must be addressed before Android networking is enabled.
 - CI at this commit: Backend CI passed. Android build and unit-test command succeeded, but the unit-test task was NO-SOURCE; APK upload failed because GitHub Actions artifact storage quota was exhausted. Therefore Android CI overall is failed and no artifact was published by that run.
@@ -63,7 +63,7 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 
 | ID | Status | Problem / missing part | User impact | Acceptance / proof required |
 |---|---|---|---|---|
-| F-001 | VERIFIED GAP | No usable chat workflow or Home composer | User cannot perform the app's primary task | User can start a chat from Home, send, receive, stop, retry and resume it |
+| F-001 | PARTIAL — HOME TASK INBOX IMPLEMENTED; AI CHAT MISSING | Home previously had no actionable workflow; it now supports local task capture, listing, completion and confirmed deletion. Real AI chat is still absent. | User can organize work locally but cannot yet ask an AI model | Home task persistence and actions must pass Android tests; chat acceptance remains send/stream/stop/retry/resume with a real provider |
 | F-002 | VERIFIED GAP | No provider adapters or real provider connection | AI Hub is only a directory | At least one provider works end-to-end; connection errors and invalid keys are handled safely |
 | F-003 | VERIFIED GAP | No response streaming/cancel/retry path | Slow or failed requests feel broken | Streaming, cancel, timeout, retry and partial-response behavior pass tests |
 | F-004 | VERIFIED GAP | No persistent conversation store | Work can be lost after app restart | Conversations/drafts survive restart; migration and deletion tests pass |
@@ -77,7 +77,7 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 | F-012 | VERIFIED GAP | No retention, export and deletion controls for backend data | Users cannot govern stored mission data | Documented retention; authenticated export/delete; deletion verification and audit |
 | F-013 | VERIFIED GAP | No Android secure credential flow; Settings field is session-only | Provider/backend credentials cannot be safely managed | Secrets never enter logs/source/plain preferences; storage threat model and encryption tests pass |
 | F-014 | VERIFIED GAP | No real Android-to-backend integration | Backend queue and Android UI are disconnected | Authenticated API contract integration test creates, lists, cancels/updates supported mission states |
-| F-015 | VERIFIED GAP | No Android unit/UI test sources; CI says NO-SOURCE | Build success is not proof of app behavior | Meaningful unit, ViewModel, repository, Compose navigation and critical flow tests execute in CI |
+| F-015 | PARTIAL — UNIT TEST SOURCE ADDED; CI PENDING | Home task validation unit tests now exist; Compose UI/instrumentation coverage is still missing. | Core interaction regressions may still escape detection | Unit tests execute in CI; add ViewModel, SQLite store, Compose navigation and critical workflow tests |
 | F-016 | VERIFIED GAP | Android CI artifact upload failed due GitHub storage quota | Reviewers cannot download that run's APK | Artifact path works after quota is available, or a verified alternate distribution path is documented; build and upload outcomes reported separately |
 | F-017 | VERIFIED GAP | Gradle Wrapper absent | Local builds are not reproducible by a standard wrapper command | Checked-in wrapper scripts/JAR/properties, pinned distribution and clean-machine build pass |
 | F-018 | VERIFIED GAP | No real device/emulator visual or functional QA evidence | Layout, navigation, keyboard, scrolling and lifecycle issues remain unknown | Evidence from at least one supported phone emulator/device; screenshots plus test checklist |
@@ -373,3 +373,22 @@ A feature can be marked **DONE** only when all are true:
 - The current backend is a prototype; do not expose it as a public multi-user service.
 
 **Next action:** Treat this document as the baseline register. Resolve one P0 issue at a time, update the status/evidence here, and do not mark a fix complete until the relevant tests and user journey pass.
+
+
+## 9. Implementation log — one root cause at a time
+
+### H-001 — Home had no meaningful user action
+
+- **Root cause:** Home was a static dashboard made of status/roadmap cards. There was no real user task flow, persistence layer, or state owner.
+- **Implemented:** Replaced the static Home dashboard with a local task inbox. Users can capture a task/idea, see open/completed counts, mark tasks complete, refresh, and delete only after a confirmation dialog.
+- **Architecture:** Added an app-private SQLite store and a Home ViewModel. Database operations run on `Dispatchers.IO`; UI observes a `StateFlow`. Input is trimmed and limited to 200 characters. Empty/whitespace-only input is rejected.
+- **Privacy/claims:** Tasks stay in the app's local database. Home explicitly says this is a task inbox, not an AI response. No provider/network call is implied.
+- **Files:** `HomeTaskStore.kt`, `HomeViewModel.kt`, `HomeTaskValidationTest.kt`, and updated `MainActivity.kt`.
+- **Tests added:** Four JUnit tests cover trimming, blank input, maximum length and over-limit input.
+- **Verification:** Source has been committed to `audit/fix`. Android build, JUnit execution and device/emulator interaction are **PENDING** GitHub Actions/device verification. Do not mark H-001 fully verified until those checks pass.
+- **Remaining:** Add database CRUD instrumentation tests, ViewModel tests, Compose interaction tests, keyboard/insets checks, and accessibility checks. Real AI chat remains F-001's remaining scope.
+
+### F-010 — Mission list pagination
+
+- Bounded `limit`/ `offset` and stable ordering implemented.
+- Six backend tests passed in a prior isolated local execution; GitHub CI for the current branch head remains the authoritative follow-up.
