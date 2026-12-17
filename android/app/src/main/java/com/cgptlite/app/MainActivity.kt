@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Home
@@ -76,8 +77,7 @@ private fun CgptLiteApp() {
                     }
                 }
             ) { padding ->
-                val screenModifier = Modifier.fillMaxSize().then(Modifier)
-                    .let { androidx.compose.ui.Modifier.padding(padding) }
+                val screenModifier = Modifier.fillMaxSize().padding(padding)
                 when (AppTab.valueOf(selectedTab)) {
                     AppTab.HOME -> HomeScreen(homeViewModel, screenModifier)
                     AppTab.AI_HUB -> AiHubScreen(screenModifier)
