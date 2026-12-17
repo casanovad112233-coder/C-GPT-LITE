@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
@@ -53,9 +54,9 @@ class MainNavigationTest {
         composeRule.onNodeWithText(task).assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Mark ${task} complete").performClick()
         composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithText("Completed").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithContentDescription("Task completed: ${task}").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Task completed: ${task}").assertIsDisplayed()
     }
 
     @Test
