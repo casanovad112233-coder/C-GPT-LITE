@@ -1,5 +1,7 @@
 import importlib
 
+import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 
@@ -46,3 +48,13 @@ def test_mission_rejects_whitespace_only_fields(tmp_path, monkeypatch):
     assert response.status_code == 422
     response = client.post("/api/v1/missions", headers=headers, json={"title": "A valid title", "objective": "   "})
     assert response.status_code == 422
+
+
+def test_non_ascii_authorization_is_rejected_cleanly(tmp_path, monkeypatch):
+    make_client(tmp_path, monkeypatch)
+    import cgpt_api.main as api
+
+    with pytest.raises(HTTPException) as error:
+        api.require_auth("Bearer café")
+
+    assert error.value.status_code == 401
