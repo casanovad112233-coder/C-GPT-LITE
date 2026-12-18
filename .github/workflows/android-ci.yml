@@ -50,7 +50,11 @@ jobs:
           arch: x86_64
           script: gradle :android:app:connectedDebugAndroidTest --no-daemon --stacktrace
 
-      - name: Upload debug APK
+      # Artifact storage is useful for review but must not invalidate a successful
+      # build/test run when the repository quota is exhausted.
+      - name: Upload debug APK (best effort)
+        if: success()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: cgpt-lite-debug-apk
