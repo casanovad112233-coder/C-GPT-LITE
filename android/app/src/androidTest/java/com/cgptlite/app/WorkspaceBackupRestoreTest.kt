@@ -1,6 +1,5 @@
 package com.cgptlite.app
 
-import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cgptlite.app.data.LocalWorkspaceRepository
 import com.cgptlite.app.data.WorkspaceBackupCodec
@@ -115,6 +114,44 @@ class WorkspaceBackupRestoreTest {
             assertTrue(error is IllegalArgumentException)
             assertEquals(listOf("Must remain unchanged"), database.listTasks().map { it.title })
             assertFalse(backupDirectory.exists())
+        } finally {
+            database.close()
+            context.deleteDatabase(databaseName)
+            backupDirectory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun replaceRollsBackWhenDatabaseRejectsAnImportedRow() = runBlocking {
+        val databaseName = "rollback-${UUID.randomUUID()}.db"
+        val backupDirectory = File(context.cacheDir, "rollback-backup-${UUID.randomUUID()}")
+        val database = LocalWorkspaceDatabase(context, databaseName)
+        try {
+            val repository = LocalWorkspaceRepository(database, backupDirectory)
+            repository.addTask("Existing row must survive rollback")
+            database.writableDatabase.execSQL(
+                """
+                CREATE TRIGGER reject_restore_task
+                BEFORE INSERT ON home_tasks
+                BEGIN
+                    SELECT RAISE(ABORT, 'forced restore failure');
+                END
+                """.trimIndent()
+            )
+
+            val error = runCatching {
+                repository.restoreSnapshot(
+                    backupJson(tasks = JSONArray().put(task(42, "Imported row"))),
+                    replaceExisting = true
+                )
+            }.exceptionOrNull()
+
+            assertTrue(error != null)
+            assertEquals(
+                listOf("Existing row must survive rollback"),
+                database.listTasks().map { it.title }
+            )
+            assertTrue(backupDirectory.listFiles()?.any { it.name.endsWith(".json") } == true)
         } finally {
             database.close()
             context.deleteDatabase(databaseName)
