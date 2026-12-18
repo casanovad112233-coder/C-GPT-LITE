@@ -178,6 +178,19 @@ Inspected the GitHub Actions jobs for commit `58ab7cf26fee99d3cb08c15e16f4859985
 
 The Android workflow currently specifies JDK 17, Gradle 9.6.0, Android SDK setup, SDK packages, wrapper bootstrap, APK/JVM tests and API 35 emulator instrumentation. The backend workflow specifies Python 3.12, dependency installation/check, compileall and pytest. Workflow definitions are configuration, not execution evidence.
 
+### Follow-up CI evidence on the handoff branch
+
+The documentation branch itself also triggered both workflows on commit `0ae320e95bb59a8094f4fdb9f8d409482015686c`:
+
+- Android push run: [50408475855](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50408475855).
+- Backend push run: [50408475933](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50408475933).
+- Android pull-request run: [50408499709](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50408499709).
+- Backend pull-request run: [50408499714](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50408499714).
+
+The inspected jobs for all four runs again completed as failures with empty steps, runner ID 0 and no runner name. This reproduces the pre-step failure on a separate documentation-only branch; it is not evidence of an Android or backend source regression. Root cause remains UNKNOWN.
+
+A tracking issue was created: [Issue #6 — GitHub Actions jobs fail before runner steps start](https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6). Use that issue to record runner/service diagnostics and close it only after a workflow actually executes and the required checks pass.
+
 ## 7. Audit and acceptance register
 
 The repository's master audit document is `docs/MASTER_AUDIT_AND_APP_TREE.md`. It records findings F-001 through F-053. Use its finding IDs as stable references; do not renumber them.
@@ -318,7 +331,15 @@ Known inconsistencies at the inspected baseline:
 - Current source baseline PR #4 is open and not draft; PR #1 is open and draft. Do not describe both as Draft.
 - CI run failures are pre-step failures; root cause remains UNKNOWN.
 
-## 11. Current completion statement
+## 11. Documentation change record
+
+- Documentation branch: `docs/authoritative-project-handoff`.
+- Documentation PR: [#5](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/5), open, draft, targets `fix/p0-completion`.
+- Source PR #4 and default branch `main` were not modified by merging; no merge has been performed.
+- Files changed in PR #5: `docs/PROJECT_HANDOFF.md`, `README.md`, `docs/SESSION_HANDOFF.md`, `docs/ANDROID_LOCAL_WORKFLOWS.md`, `docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md`.
+- These are documentation changes only. They have been read back from GitHub; no build/test success is implied.
+
+## 12. Current completion statement
 
 **PARTIALLY VERIFIED:** source structure, branch head, product intent, feature boundaries, workflow files and CI job metadata were inspected through GitHub.
 
@@ -330,7 +351,7 @@ Known inconsistencies at the inspected baseline:
 
 ---
 
-## 12. Continuation checklist
+## 13. Continuation checklist
 
 - [ ] Re-fetch repository and branch heads before every write.
 - [ ] Read `AGENTS.md` and this handoff before broad changes.
