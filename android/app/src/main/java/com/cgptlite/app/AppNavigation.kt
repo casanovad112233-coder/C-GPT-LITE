@@ -62,7 +62,10 @@ internal fun CgptLiteApp() {
                             NavigationBarItem(
                                 modifier = Modifier.testTag("nav_${tab.name.lowercase()}"),
                                 selected = selectedTab == tab.name,
-                                onClick = { selectedTab = tab.name },
+                                onClick = {
+                                    if (tab == AppTab.HOME) homeViewModel.refresh()
+                                    selectedTab = tab.name
+                                },
                                 icon = { Icon(tab.icon, contentDescription = tab.label) },
                                 label = { Text(tab.label) }
                             )
