@@ -93,3 +93,34 @@ Therefore the current source has **not yet been CI-verified**. A previous Backen
 - JSON export does not mean restore is supported.
 - Local SQLite persistence does not mean cloud backup.
 - Self-healing means diagnosed and recoverable failures under policy; never silent self-modification or bypassing permissions.
+
+## Continuation update — 2026-12-18 18:35 +06:00
+
+**Latest inspected PR head before this update:** `f286401b9867d949faf3bacf5b550f926c6410b6`  
+**Latest CI runs inspected:** Android `50294361927`; Backend `50294361993`. Both concluded failure.  
+**Log retrieval:** GitHub Actions job-log retrieval returned `404 BlobNotFound` for both jobs; job-step details were unavailable. The precise root cause of these two failures is therefore UNKNOWN, not proven to be an application-code failure.
+
+### Verified follow-up change
+
+- Android CI had a known independent failure mode: artifact upload can fail when GitHub Actions artifact storage quota is exhausted, even after build/tests succeed.
+- Changed APK upload to best-effort with `continue-on-error: true`; build and test failures still fail the job. This prevents optional artifact storage from masking the actual build/test result.
+- Commit: `db1f259d9d220ccf8f04b1531a188a094e2ff26f` on `audit/fix`.
+- PR #1 remains Draft/Open and targets `main`; no merge performed.
+- CI runs for this new commit were not yet visible at the time of this update. Do not claim this change is CI-verified.
+
+### Important investigation notes
+
+- `docs/MASTER_AUDIT_AND_APP_TREE.md` records an Android CI history where APK upload failed from storage quota and `testDebugUnitTest` was `NO-SOURCE`; this is separate from the later emulator boot timeout. Keep these failure modes distinct.
+- Current Android workflow pins `ubuntu-24.04`, installs SDK platform `android-37.2`, builds with Gradle 9.6.0, and runs API 35 emulator instrumentation tests.
+- Backend remains a shared-token prototype with one global missions table. Do not expose it as a multi-user service.
+- Gradle Wrapper, import/restore, live provider/chat, authenticated user/tenant isolation, real BOT execution and RAG remain unimplemented.
+
+### Next actions
+
+1. Recheck CI for commit `db1f259d9d220ccf8f04b1531a188a094e2ff26f` and inspect run/job metadata. If logs remain unavailable, use GitHub Actions UI or downloadable logs from the user's PC rather than guessing.
+2. Fix the first actionable CI root cause with evidence. Ensure `testDebugUnitTest` has actual source tests or remove the misleading task expectation only after confirming instrumentation coverage; do not label `NO-SOURCE` as unit-test success.
+3. Add a real Gradle Wrapper (scripts, JAR, properties) and verify clean checkout using the wrapper; do not handcraft a fake wrapper JAR.
+4. Continue P0 database restart/migration and safe import/restore implementation with backup-before-restore, preview, explicit merge/replace, transaction/rollback and integrity checks.
+5. Keep PR Draft/Open and `main` unchanged until explicit user approval.
+
+**Status rule:** the artifact-upload change is IMPLEMENTED, but its CI effect is NOT VERIFIED. Physical-device QA remains NOT DONE.
