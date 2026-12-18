@@ -189,7 +189,7 @@ class LocalWorkspaceDatabase(context: Context, databaseName: String = DATABASE_N
      * REPLACE clears only these three workspace tables, then inserts the backup
      * with original IDs. Any exception rolls the transaction back.
      */
-    fun restoreWorkspace(
+    internal fun restoreWorkspace(
         backup: com.cgptlite.app.data.ParsedWorkspaceBackup,
         replaceExisting: Boolean
     ): com.cgptlite.app.data.WorkspaceRestoreCounts {
