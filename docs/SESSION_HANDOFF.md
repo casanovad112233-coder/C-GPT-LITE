@@ -32,7 +32,7 @@ Do not describe local plans, provider preferences, mocked calls, queued records 
   - `android/app/` contains the preserved Kotlin/Compose application.
   - Authentic Gradle Wrapper scripts/JAR/properties are NOT yet checked into Git. CI generates them from Gradle 9.6.0 and uploads an artifact when artifact storage permits.
 - `backend/` is a FastAPI + SQLite prototype.
-- `.github/workflows/` contains separate Android and backend CI.
+- `.github/workflows/` contains separate `android.yml` and backend CI.
 - `docs/` contains product strategy, audit register, acceptance standard, architecture, local workflow contract and handoff.
 
 ## Verified P0 work in this branch
@@ -44,7 +44,7 @@ Do not describe local plans, provider preferences, mocked calls, queued records 
 - Source commits are confirmed on this branch.
 - Android compilation and instrumentation execution are still PENDING.
 
-### F-017 — reproducible Android project root / wrapper bootstrap
+### F-052 — backend Unicode bearer-token failure\n\n- Updated `require_auth` to compare UTF-8 byte strings, avoiding `TypeError` for non-ASCII credentials.\n- Added regression tests for non-ASCII authorization (401) and missing server token configuration (503).\n- Existing mission pagination implementation remains intact.\n- Backend tests are NOT RUN on this remediation head.\n\n### F-017 — reproducible Android project root / wrapper bootstrap
 
 - Moved settings, plugin declarations and Gradle properties under `android/`.
 - Removed the obsolete root Android Gradle files.
@@ -79,7 +79,7 @@ Do NOT expose this backend as a public multi-user service. Before remote AI or m
 - Needs test: performance, backup/restore, telemetry privacy and release exposure.
 - Undecided: bot-created-bot authority. It remains disabled.
 
-The 50-item register is sourced from repository audit; F-051 adds the discovered malformed Kotlin source defect.
+The 52-item register is sourced from repository audit; F-051 adds the malformed Kotlin source defect and F-052 records the backend Unicode authentication bug.
 
 ## Toolchain
 
