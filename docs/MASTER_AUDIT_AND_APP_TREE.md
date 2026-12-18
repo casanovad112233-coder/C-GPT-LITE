@@ -124,6 +124,7 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 | F-049 | VERIFIED GAP | Team workspaces/RBAC/organization billing | Build only after single-user tenant isolation and security are proven |
 | F-050 | NEEDS TEST | Analytics/telemetry and crash reporting privacy | Opt-in/minimized telemetry, no prompt/secret leakage, retention controls |
 | F-051 | FIX IMPLEMENTED — BUILD PENDING | `AppNavigation.kt` contained literal `\\n` sequences in the Settings branch rather than line breaks, making the Kotlin source malformed. | App build cannot compile this navigation file. | Kotlin compilation and the five-destination navigation test pass on the remediation branch |
+| F-052 | FIX IMPLEMENTED — BACKEND TEST PENDING | `secrets.compare_digest(str, str)` raises `TypeError` for non-ASCII credential strings; backend auth now compares UTF-8 byte strings and returns 401. | Malformed Authorization input could become an unhandled 500 instead of a safe rejection. | Regression tests prove non-ASCII bearer values return 401 and missing server token fails closed with 503; backend CI passes |
 
 ---
 
@@ -429,3 +430,10 @@ A feature can be marked **DONE** only when all are true:
 - Created `fix/p0-completion` from `audit/fix` so the 99-commit application implementation remains the base.
 - `main`, `audit/fix`, PR #1 and PR #2 have not been merged or force-pushed.
 - `fix/android-build-bootstrap` is retained as a separate earlier branch; it is not the base for this remediation.
+
+### F-052 — non-ASCII bearer token could raise TypeError
+
+- **Evidence:** the previous `require_auth` passed Python `str` values directly to `secrets.compare_digest`; its string overload accepts ASCII only.
+- **Fix:** both supplied and expected bearer values are encoded as UTF-8 bytes before constant-time comparison. Missing credentials compare against an empty byte string and return 401; missing server configuration remains 503.
+- **Regression coverage:** added direct tests for non-ASCII supplied credentials (401) and missing configured token (503).
+- **Verification:** code and tests committed on `fix/p0-completion`; backend test command has NOT RUN yet on this head.
