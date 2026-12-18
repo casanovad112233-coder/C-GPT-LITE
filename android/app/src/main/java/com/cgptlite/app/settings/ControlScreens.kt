@@ -135,7 +135,9 @@ fun SettingsScreen(
                             String(output.toByteArray(), Charsets.UTF_8)
                         }
                     }
-                    val preview = viewModel.previewSnapshot(snapshot)
+                    val preview = withContext(Dispatchers.Default) {
+                        viewModel.previewSnapshot(snapshot)
+                    }
                     pendingRestoreSnapshot = snapshot
                     restorePreview = preview
                     restoreError = null
