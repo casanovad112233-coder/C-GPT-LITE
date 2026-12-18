@@ -44,7 +44,17 @@ Do not describe local plans, provider preferences, mocked calls, queued records 
 - Source commits are confirmed on this branch.
 - Android compilation and instrumentation execution are still PENDING.
 
-### F-052 — backend Unicode bearer-token failure\n\n- Updated `require_auth` to compare UTF-8 byte strings, avoiding `TypeError` for non-ASCII credentials.\n- Added regression tests for non-ASCII authorization (401) and missing server token configuration (503).\n- Existing mission pagination implementation remains intact.\n- Backend tests are NOT RUN on this remediation head.\n\n### F-017 — reproducible Android project root / wrapper bootstrap
+### F-052 — backend Unicode bearer-token failure\n\n- Updated `require_auth` to compare UTF-8 byte strings, avoiding `TypeError` for non-ASCII credentials.\n- Added regression tests for non-ASCII authorization (401) and missing server token configuration (503).\n- Existing mission pagination implementation remains intact.\n- Backend tests are NOT RUN on this remediation head.\n\n### F-053 — local workspace backup import/restore implemented; tests pending
+
+- Added `WorkspaceBackupCodec` for strict version-1 JSON validation, 5 MiB maximum size, up to 10,000 records per collection, field validation and duplicate-ID rejection.
+- Settings opens a JSON document, shows a task/mission/note count preview, then allows Merge or a second-confirmation Replace.
+- Merge preserves local rows and skips imported primary-key conflicts with explicit counts.
+- Replace writes an app-private safety JSON to `filesDir/workspace-backups`, then replaces the three workspace tables in one SQLite transaction. Failure within the transaction rolls back.
+- Original IDs and existing data semantics are preserved. No provider credentials or cloud data are in this format.
+- Added `WorkspaceBackupRestoreTest` for merge, collisions, replace, original-ID restoration, safety backup, invalid schema, duplicate IDs and size limit; updated the Settings UI test to assert the restore entry point.
+- **Tests NOT RUN:** instrumentation suite still awaits a usable GitHub runner/API 35 emulator.
+
+### F-017 — reproducible Android project root / wrapper bootstrap
 
 - Moved settings, plugin declarations and Gradle properties under `android/`.
 - Removed the obsolete root Android Gradle files.
@@ -59,7 +69,7 @@ Do not describe local plans, provider preferences, mocked calls, queued records 
 | AI Hub | Local preferred-provider selection | Credentials, real provider adapters, model selector/router and comparison |
 | R&D | Local research plans stored as `PLANNED` | Eight-BOT runtime, scheduler, approvals, pause/resume and audit |
 | Knowledge | Local notes | PDF/text/CSV ingestion, RAG, source citations, memory controls and knowledge graph |
-| Settings | Theme preference, local privacy information and JSON export | Safe import/restore, account, sync, budget/usage and full privacy dashboard |
+| Settings | Theme preference, local privacy information, JSON export and validated local backup import/restore | Account, cloud sync, budget/usage and full privacy dashboard |
 
 Database `cgpt_home.db` preserves schema v1 `home_tasks`; schema v2 adds `research_missions` and `knowledge_notes`. Export is not restore. Do not uninstall or clear app data if local records matter without first making and validating an external export.
 
@@ -79,7 +89,7 @@ Do NOT expose this backend as a public multi-user service. Before remote AI or m
 - Needs test: performance, backup/restore, telemetry privacy and release exposure.
 - Undecided: bot-created-bot authority. It remains disabled.
 
-The 52-item register is sourced from repository audit; F-051 adds the malformed Kotlin source defect and F-052 records the backend Unicode authentication bug.
+The 53-item register is sourced from repository audit; F-051 records the malformed Kotlin source fix, F-052 the backend Unicode authentication fix, and F-053 the local backup import/restore feature.
 
 ## Toolchain
 
@@ -105,35 +115,26 @@ The 52-item register is sourced from repository audit; F-051 adds the malformed 
 
 ## Next actions
 
-1. Read back all changed Gradle/workflow/docs files and confirm the final tree.
-2. Confirm the latest CI run for this exact branch head. If runner provisioning fails before steps, diagnose Actions/runner state rather than changing application code blindly.
+1. Run `bash scripts/termux-kotlin-setup.sh` in the user's Termux session and verify the Kotlin/JVM smoke test.
+2. Confirm the latest CI run for this exact branch head. Current branch runs complete as failure within seconds, with blank `runner_name`, empty `steps`, and no downloadable logs (`BlobNotFound`). This appears to fail before runner steps; root cause is UNKNOWN and should be checked in repository Actions settings/GitHub service state.
 3. Download `cgpt-lite-gradle-wrapper` artifact; inspect the scripts, wrapper JAR and properties; verify Gradle version and distribution checksum; commit authentic wrapper files under `android/`.
 4. Run `cd android && ./gradlew :app:assembleDebug :app:testDebugUnitTest` on a clean checkout.
 5. Run `./gradlew :app:connectedDebugAndroidTest` on an API 35 emulator and complete physical-device QA separately.
-6. Implement safe JSON restore with strict schema/size validation, preview, explicit merge/replace, backup-before-restore, transactional application and rollback tests.
+6. Execute the added backup import/restore instrumentation tests on API 35; add process-restart and physical-device recovery checks.
 7. Complete the first real end-to-end AI conversation only after a provider/credential threat model, request cancellation, cost limits, persistent conversation model and error handling are defined.
 8. Harden backend identity and tenant isolation before any remote mission execution or public exposure.
 
 ## Termux Kotlin setup (user-run)
 
-The user's Termux cannot be controlled remotely. To install the Kotlin/JVM CLI compiler and Jansi support, run:
+The user's Termux cannot be controlled remotely. The repository now includes `scripts/termux-kotlin-setup.sh`; run it from the repository root:
 
 ```bash
-pkg update
-pkg upgrade -y
-pkg search kotlin
-pkg install -y openjdk-17 kotlin libjansi
-kotlinc -version
-java -version
+bash scripts/termux-kotlin-setup.sh
 ```
 
-If ARM64 Termux Kotlin fails loading the glibc Jansi native library, use the Termux-packages workaround:
+The script adds a shell function that passes the Termux Jansi library path. This addresses the ARM64 Termux/Jansi issue reported by the Termux package maintainers.
 
-```bash
-kotlinc -J-Dlibrary.jansi.path="$PREFIX/lib/jansi" -version
-```
-
-This Kotlin CLI compiler is for Kotlin/JVM source experimentation; it does not replace the Android SDK or compile the Compose APK by itself.
+This Kotlin CLI compiler is for Kotlin/JVM source experimentation; it does not replace the Android SDK or compile the Compose APK by itself. The script has not been executed on the user's phone.
 
 ## Handoff rule
 
