@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.cgptlite.app.AppThemeChoice
 import com.cgptlite.app.workspace.WorkspaceViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -82,7 +83,13 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SettingsScreen(viewModel: WorkspaceViewModel, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    viewModel: WorkspaceViewModel,
+    modifier: Modifier = Modifier,
+    selectedTheme: AppThemeChoice = AppThemeChoice.SYSTEM,
+    themeSaveError: String? = null,
+    onThemeSelected: (AppThemeChoice) -> Unit = {}
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var exportMessage by remember { mutableStateOf<String?>(null) }
@@ -114,6 +121,29 @@ fun SettingsScreen(viewModel: WorkspaceViewModel, modifier: Modifier = Modifier)
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Appearance", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Choose an independent app theme. Your selection is saved on this device.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                listOf(
+                    AppThemeChoice.SYSTEM to "System",
+                    AppThemeChoice.CRIMSON_EMERALD_DARK to "Crimson / Emerald Dark",
+                    AppThemeChoice.EMERALD_DARK to "Emerald Dark",
+                    AppThemeChoice.OCEAN_DARK to "Ocean Dark",
+                    AppThemeChoice.LIGHT_NEUTRAL to "Light Neutral"
+                ).forEach { (choice, label) ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        RadioButton(
+                            selected = selectedTheme == choice,
+                            onClick = { onThemeSelected(choice) },
+                            modifier = Modifier.testTag("theme_" + choice.name.lowercase())
+                        )
+                        Text(label, modifier = Modifier.weight(1f))
+                    }
+                }
+                themeSaveError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            }
+        }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Storage & privacy", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
