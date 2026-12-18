@@ -1,6 +1,6 @@
 # C~GPT-LITE — Session Handoff Pointer
 
-**Updated:** 2026-12-19 (Asia/Dhaka)  
+**Updated:** 2026-12-19 05:52 (Asia/Dhaka)  
 **Repository:** `casanovad112233-coder/C-GPT-LITE`  
 **Canonical handoff:** [docs/PROJECT_HANDOFF.md](PROJECT_HANDOFF.md)
 
@@ -12,7 +12,7 @@ This file is intentionally a short pointer. The complete, reconciled project sta
 - Commit: `58ab7cf26fee99d3cb08c15e16f48599856f1057`
 - Current source PR: [#4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4), open, not draft, targets `main`.
 - Earlier broad implementation PR: [#1](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1), open, draft, targets `main`.
-- Documentation handoff PR: [#5](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/5), open, draft, targets `fix/p0-completion`.
+- Documentation handoff PR: [#5](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/5), open, not draft, targets `fix/p0-completion`.
 - GitHub Actions runner blocker: [Issue #6](https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6).
 - Default branch: `main`; do not merge or release without explicit approval.
 
@@ -31,7 +31,7 @@ A local-first Android AI workbench built around **Reason → Execute → Audit**
 
 ## Current verification and blocker
 
-The Android and backend Actions jobs associated with source commit `58ab7cf26fee99d3cb08c15e16f48599856f1057` failed within seconds before any workflow steps were recorded. Both job records had empty steps, runner ID 0 and no runner name. **Root cause remains UNKNOWN**; investigate runner provisioning/Actions service/repository configuration before speculative code changes.
+The Android and backend Actions jobs associated with source commit `58ab7cf26fee99d3cb08c15e16f48599856f1057` failed within seconds before any workflow steps were recorded. Both job records had empty steps, runner ID 0 and no runner name. **Root cause (verified 2026-12-19): GitHub did not start the jobs because recent account payments have failed or the Actions spending limit needs to be increased.** Repository Actions are enabled. The billing API is not readable with the current token (HTTP 403), so the payment-versus-spending-limit sub-cause is still blocked. Do not rerun workflows or change application code until the account owner changes billing. See [Issue #6](https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6) and the authoritative handoff.
 
 No current-head Android APK build, JVM test, emulator instrumentation, backend pytest, physical-device QA, live provider connection or BOT execution is claimed as passing.
 
