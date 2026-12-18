@@ -7,6 +7,7 @@ A local-first, multi-model AI workstation for Android, built around **Reason →
 ## Start here
 
 - **Repository rules for developers and AI agents:** [AGENTS.md](AGENTS.md)
+- **Contribution workflow and PR checklist:** [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Source tree, file ownership and cleanup policy:** [Repository Structure](docs/REPOSITORY_STRUCTURE.md)
 - **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **Current findings and app tree:** [docs/MASTER_AUDIT_AND_APP_TREE.md](docs/MASTER_AUDIT_AND_APP_TREE.md)
