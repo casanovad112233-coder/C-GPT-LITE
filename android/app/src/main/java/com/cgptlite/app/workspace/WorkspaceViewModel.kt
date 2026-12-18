@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.cgptlite.app.data.LocalWorkspaceRepository
+import com.cgptlite.app.data.WorkspaceBackupPreview
+import com.cgptlite.app.data.WorkspaceRestoreResult
 import com.cgptlite.app.data.WorkspaceRepository
 import com.cgptlite.app.data.local.LocalWorkspaceDatabase
 import com.cgptlite.app.home.KnowledgeNote
@@ -33,6 +35,30 @@ class WorkspaceViewModel(
     init { refresh() }
 
     suspend fun exportSnapshot(): String = repository.exportSnapshot()
+
+    fun previewSnapshot(snapshot: String): WorkspaceBackupPreview =
+        repository.previewSnapshot(snapshot)
+
+    suspend fun restoreSnapshot(
+        snapshot: String,
+        replaceExisting: Boolean
+    ): WorkspaceRestoreResult {
+        val result = repository.restoreSnapshot(snapshot, replaceExisting)
+        val missions = repository.missions()
+        val notes = repository.notes()
+        _state.value = _state.value.copy(
+            missions = missions,
+            notes = notes,
+            isLoading = false,
+            error = null,
+            notice = if (replaceExisting) {
+                "Workspace restored. A private safety backup was saved."
+            } else {
+                "Backup merged. Existing ID conflicts were skipped."
+            }
+        )
+        return result
+    }
 
     fun refresh() {
         viewModelScope.launch {
@@ -120,7 +146,10 @@ class WorkspaceViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(WorkspaceViewModel::class.java)) {
             return WorkspaceViewModel(
-                LocalWorkspaceRepository(LocalWorkspaceDatabase(appContext))
+                LocalWorkspaceRepository(
+                    LocalWorkspaceDatabase(appContext),
+                    appContext.filesDir.resolve("workspace-backups")
+                )
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
