@@ -63,8 +63,7 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
-          working-directory: android
-          script: ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest
+          script: cd android && ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest
 
       - name: Upload debug APK (best effort)
         if: success()
