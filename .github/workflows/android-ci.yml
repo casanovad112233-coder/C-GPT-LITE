@@ -14,7 +14,10 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pin a known LTS runner image: the 2026-12-17 run on ubuntu-26.04
+    # built and passed JVM tests, but its Android emulator never appeared on
+    # adb and timed out before instrumentation tests could start.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
