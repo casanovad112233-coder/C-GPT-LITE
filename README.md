@@ -13,7 +13,8 @@ A local-first Android AI workbench built around **Reason → Execute → Audit**
 - [Master gap register](docs/MASTER_AUDIT_AND_APP_TREE.md)
 - [Acceptance and remediation standard](docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md)
 - [Repository structure](docs/REPOSITORY_STRUCTURE.md)
-- [Current handoff](docs/SESSION_HANDOFF.md)
+- [Authoritative project handoff](docs/PROJECT_HANDOFF.md)
+- [Session handoff pointer](docs/SESSION_HANDOFF.md)
 
 ## Repository layout
 
@@ -93,7 +94,7 @@ PYTHONPATH=. pytest -q
 - **AI Hub:** locally saved preferred-provider choice; no provider is connected.
 - **R&D:** local research plans with `PLANNED` status; no BOT executes them.
 - **Knowledge:** local notes; no RAG or cloud indexing.
-- **Settings:** local theme choice, privacy/storage information, and JSON export. Import/restore is not implemented yet.
+- **Settings:** local theme choice, privacy/storage information, JSON export, and implemented local JSON import/restore (preview, merge, confirmed replace, safety snapshot and SQLite transaction). Instrumentation tests are present but remain unexecuted on the inspected remediation head.
 
 The local workspace uses versioned SQLite and preserves the existing `cgpt_home.db` Home-task table during the v1→v2 additive migration.
 
@@ -101,4 +102,6 @@ The local workspace uses versioned SQLite and preserves the existing `cgpt_home.
 
 A screen, endpoint, mock, queued mission, test file, or CI workflow is not proof of a working feature. Features progress through design, implementation, integration, automated tests, real-device tests, recovery tests, and evidence-backed verification.
 
-PR #1 remains Draft/Open and targets `main`. Keep `main` unchanged until explicitly approved. Do not publish releases or deploy the prototype backend as a multi-user service.
+Current source remediation is tracked by [PR #4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4) (open, not draft); [PR #1](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1) is also open as draft. Both target `main`. Keep `main` unchanged until explicitly approved. Do not publish releases or deploy the prototype backend as a multi-user service.
+
+**Project execution policy:** engineering changes, documentation, reviews, and CI verification are managed through GitHub. See [the authoritative handoff](docs/PROJECT_HANDOFF.md) for current branch state, blockers, evidence and next steps.
