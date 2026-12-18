@@ -1,7 +1,7 @@
 # C~GPT-LITE — Authoritative Project Handoff
 
 **Record type:** Canonical engineering handoff and continuation contract  
-**Last reconciled:** 2026-12-19 (Asia/Dhaka)  
+**Last reconciled:** 2026-12-19 05:52 (Asia/Dhaka)  
 **Repository:** `casanovad112233-coder/C-GPT-LITE` (private)  
 **Handoff branch:** `docs/authoritative-project-handoff`  
 **Source code baseline inspected:** `fix/p0-completion` @ `58ab7cf26fee99d3cb08c15e16f48599856f1057`  
@@ -154,7 +154,7 @@ Earlier user-provided Termux diagnostics reported a clean working tree on `fix/p
 | Settings | Theme preference, storage/privacy information, JSON export and validated import/restore flow | Backup merge/replace and safety-snapshot test sources exist; execution is pending |
 | SQLite | v1→v2 additive schema migration | Migration test source exists; current-head execution not confirmed |
 | Backend | Health, provider placeholder endpoint, authenticated mission create/list with bounded pagination | Shared token/no tenancy; no remote Android integration or executor |
-| CI | Android and backend workflows exist | Recent exact-head Actions jobs failed before executing any steps; no current successful build/test evidence |
+| CI | Android and backend workflows exist. Repository Actions are enabled with `allowed_actions: all` | Since 2026-12-18 12:30Z, jobs fail before runner assignment. GitHub check-run annotation: billing/payment or spending limit. No current-head build or test evidence. Historical runner success on `audit/fix` is not current-head evidence |
 
 ### Implemented remediation records in source
 
@@ -172,9 +172,8 @@ Inspected the GitHub Actions jobs for commit `58ab7cf26fee99d3cb08c15e16f4859985
 - Both jobs completed with conclusion `failure` within seconds.
 - Both job records reported an empty `steps` array, `runner_id: 0`, and an empty `runner_name`.
 - The failure therefore occurred before any configured workflow step is evidenced as having run.
-- **Root cause: UNKNOWN.** The job metadata is consistent with runner provisioning/assignment or a GitHub Actions service/repository-side problem, but does not prove which one.
-- Do not change Kotlin, Gradle, Python or app code as a speculative fix for this runner-level symptom.
-- Next diagnostic: inspect the exact check-run annotations/details and repository Actions settings/availability; then rerun a harmless workflow only when the cause is understood and the action is authorized.
+- Do not change Kotlin, Gradle, Python or app code as a speculative fix for this symptom.
+- The check-run annotation that explains these symptoms is recorded in the verified-root-cause subsection below.
 
 The Android workflow currently specifies JDK 17, Gradle 9.6.0, Android SDK setup, SDK packages, wrapper bootstrap, APK/JVM tests and API 35 emulator instrumentation. The backend workflow specifies Python 3.12, dependency installation/check, compileall and pytest. Workflow definitions are configuration, not execution evidence.
 
@@ -187,9 +186,32 @@ The documentation branch itself also triggered both workflows on commit `0ae320e
 - Android pull-request run: [50408499709](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50408499709).
 - Backend pull-request run: [50408499714](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50408499714).
 
-The inspected jobs for all four runs again completed as failures with empty steps, runner ID 0 and no runner name. This reproduces the pre-step failure on a separate documentation-only branch; it is not evidence of an Android or backend source regression. Root cause remains UNKNOWN.
+The inspected jobs for all four runs again completed as failures with empty steps, runner ID 0 and no runner name. This reproduces the pre-step failure on a separate documentation-only branch; it is not evidence of an Android or backend source regression.
 
 A tracking issue was created: [Issue #6 — GitHub Actions jobs fail before runner steps start](https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6). Use that issue to record runner/service diagnostics and close it only after a workflow actually executes and the required checks pass.
+
+### Verified root cause — billing or spending limit (2026-12-19)
+
+**Status: VERIFIED annotation. Sub-cause BLOCKED. Not an application defect.**
+
+GitHub check-run annotations on the failed jobs, including the exact source-head Android job `155521982878` and the latest Backend CI `workflow_dispatch` job `155538793950`, return this failure message:
+
+> The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+
+Corroborating job facts, all directly read from the Actions API:
+
+- `runner_id` is `0`, `runner_name` is empty, and `steps` is empty.
+- Job log download returns HTTP 404 because no runner produced logs.
+- The same annotation is present on the first 2026-12-18 failures (Android run [50294353363](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50294353363), job `155136703907`; Backend run [50294353388](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50294353388), job `155136693315`) and on later empty-step failures sampled the same day, including runs [50324111284](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50324111284) and [50372809273](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50372809273).
+- Repository Actions permissions: `enabled: true`, `allowed_actions: all`. This is not an Actions-disabled or allowed-actions policy failure.
+- The user billing API (`/users/casanovad112233-coder/settings/billing/actions` and shared storage) returned HTTP 403 `Resource not accessible by integration`. The annotation does not say whether the block is a failed payment, a spending limit of zero, or exhausted included minutes that now require paid usage. That sub-cause remains **UNKNOWN / BLOCKED**.
+- Across 505 workflow runs, jobs still acquired GitHub-hosted runners through 2026-12-17. The last observed successful jobs were on `audit/fix`, not on the current source head:
+  - Backend CI run [50177310558](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50177310558), job `154740719156`, runner `GitHub Actions 1000000952`, eight steps including `Run tests` concluded `success`. Head `1ac7a580e247`.
+  - Android CI run [50154334176](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50154334176), job `154660090145`, runner `GitHub Actions 1000000740`, step `Build debug APK and run unit tests` concluded `success`. Head `28110b8d6b8e`.
+- Those historical successes are **not** evidence that `fix/p0-completion` @ `58ab7cf` builds or that its tests pass.
+- A Backend CI `workflow_dispatch` on `main` already reran after Issue #6 was opened: run [50411495292](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50411495292), job `155538793950`, same annotation, no steps. Do not dispatch or rerun Android/backend workflows again until the account owner changes billing or the spending limit. Another run will not assign a runner and will not produce build or test evidence.
+- No repository setting, workflow YAML edit, Kotlin change, or Python change can clear this annotation. Changing the spending limit or payment method can incur charges and requires explicit account-owner action. It was not attempted.
+
 
 ## 7. Audit and acceptance register
 
@@ -270,11 +292,11 @@ For each feature, record:
 
 ### Gate 1 — unblock GitHub Actions
 
-1. Inspect check-run output/annotations for the failed exact-head runs.
-2. Inspect repository Actions enablement/permissions and GitHub runner availability where authorized.
-3. Confirm whether a GitHub-hosted runner can be provisioned before changing build configuration.
-4. Rerun Android and backend workflows on the latest source branch head.
-5. If GitHub-hosted runners remain unavailable, record the blocker and avoid claiming a build/test pass.
+1. **Done 2026-12-19.** Check-run annotations were read. The failure message is the billing/spending-limit annotation quoted in section 6.
+2. **Done 2026-12-19.** Repository Actions are enabled and `allowed_actions` is `all`. User billing endpoints are not accessible with the current integration (HTTP 403).
+3. **Blocked.** A GitHub-hosted runner cannot be provisioned while that annotation is returned. Historical runners on 2026-12-17 do not change the current block.
+4. **Do not rerun yet.** A post-diagnosis Backend CI `workflow_dispatch` on `main` ([50411495292](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50411495292)) failed the same way. Rerun Android and backend workflows on `fix/p0-completion` only after the account owner confirms billing or the spending limit has been changed.
+5. **Recorded.** Do not claim a current-head build or test pass. Do not edit application code to chase this annotation.
 
 ### Gate 2 — Android build reproducibility
 
