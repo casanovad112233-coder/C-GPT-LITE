@@ -9,6 +9,15 @@ data class WorkspaceBackupPreview(
     val noteCount: Int
 )
 
+data class WorkspaceRestoreCounts(
+    val addedTasks: Int,
+    val addedMissions: Int,
+    val addedNotes: Int,
+    val skippedTasks: Int,
+    val skippedMissions: Int,
+    val skippedNotes: Int
+)
+
 data class WorkspaceRestoreResult(
     val addedTasks: Int,
     val addedMissions: Int,
