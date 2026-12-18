@@ -1,5 +1,7 @@
 import importlib
 
+import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 
@@ -80,3 +82,28 @@ def test_mission_list_rejects_unbounded_page_sizes(tmp_path, monkeypatch):
     assert client.get("/api/v1/missions?limit=0", headers=headers).status_code == 422
     assert client.get("/api/v1/missions?limit=101", headers=headers).status_code == 422
     assert client.get("/api/v1/missions?offset=-1", headers=headers).status_code == 422
+
+
+
+def test_non_ascii_authorization_is_rejected_cleanly(tmp_path, monkeypatch):
+    make_client(tmp_path, monkeypatch)
+    import cgpt_api.main as api
+
+    with pytest.raises(HTTPException) as error:
+        api.require_auth("Bearer café")
+
+    assert error.value.status_code == 401
+
+
+def test_missing_api_token_fails_closed(tmp_path, monkeypatch):
+    make_client(tmp_path, monkeypatch)
+    import cgpt_api.main as api
+
+    original_token = api.API_TOKEN
+    api.API_TOKEN = ""
+    try:
+        with pytest.raises(HTTPException) as error:
+            api.require_auth("Bearer test-token")
+        assert error.value.status_code == 503
+    finally:
+        api.API_TOKEN = original_token
