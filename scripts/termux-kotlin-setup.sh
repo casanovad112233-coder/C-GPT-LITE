@@ -41,6 +41,11 @@ kotlinc() {
 EOF
 fi
 
+# Apply the compatibility function in this setup process as well.
+kotlinc() {
+  command kotlinc -J-Dlibrary.jansi.path="$PREFIX/lib/jansi" "$@"
+}
+
 echo
 echo "== Tool versions =="
 java -version
