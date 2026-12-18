@@ -47,7 +47,9 @@ C-GPT-LITE/
 │           │   └── HomeTaskValidationTest.kt
 │           └── androidTest/java/com/cgptlite/app/
 │               ├── LocalDatabaseMigrationTest.kt
-│               └── MainNavigationTest.kt
+│               ├── MainNavigationTest.kt
+│               ├── ThemePreferenceStoreTest.kt
+│               └── WorkspaceBackupRestoreTest.kt
 ├── backend/
 │   ├── cgpt_api/
 │   │   ├── __init__.py
@@ -146,7 +148,7 @@ PYTHONPATH=. pytest -q
 The current Android workflow installs Gradle 9.6.0 directly. A Gradle Wrapper is absent from the audited tree. Add the authentic wrapper (scripts, wrapper JAR, properties, pinned distribution and checksum) and verify a clean checkout before documenting `./gradlew` as the supported local command.
 
 ### CI
-- Android: `.github/workflows/android-ci.yml`
+- Android: `.github/workflows/android.yml`
 - Backend: `.github/workflows/backend-ci.yml`
 
 Always evaluate CI for the exact commit under review. A previous commit's green check is not evidence for the current head.
