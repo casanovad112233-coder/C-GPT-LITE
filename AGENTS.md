@@ -68,7 +68,7 @@ Never mark a feature VERIFIED merely because code or a test was added. A test th
 
 ## Git and release boundaries
 
-- Current working branch: `audit/fix`.
+- Current remediation branch: `fix/p0-completion`, based on the complete `audit/fix` application branch. Keep PR #1 Draft/Open.
 - PR #1 targets `main` and must remain Draft/Open unless the user explicitly approves otherwise.
 - Do not merge, force-push, rewrite history, change `main`, publish a release, or deploy production without explicit approval.
 - Prefer small, focused commits with clear messages.
@@ -78,8 +78,9 @@ Never mark a feature VERIFIED merely because code or a test was added. A test th
 ## Build and test
 
 - Backend: from `backend/`, install `requirements-dev.txt`; run `PYTHONPATH=. pytest -q`.
-- Android CI currently installs Gradle directly and runs debug build, JVM tests, and API 35 emulator instrumentation tests.
-- A checked-in Gradle Wrapper is currently absent. Do not claim `./gradlew` is available until authentic wrapper scripts/JAR/properties are added and verified.
+- Android Gradle project root: `android/`; module path: `:app`.
+- Android CI uses JDK 17, AGP 9.5.3, Gradle 9.6.0, SDK Platform 37.2, Build Tools 36.0.0, JVM tests, and API 35 emulator instrumentation tests.
+- CI now generates a Gradle 9.6.0 wrapper from a checksum-pinned official distribution and uploads the authentic wrapper files as an artifact. The wrapper is not yet checked into Git; do not claim `android/gradlew` is available until it is reviewed, committed, and verified on a clean checkout.
 - Check current CI results for the exact commit under review; older successful runs do not verify a newer commit.
 - Physical-device QA is separate from emulator CI and must be recorded separately.
 
