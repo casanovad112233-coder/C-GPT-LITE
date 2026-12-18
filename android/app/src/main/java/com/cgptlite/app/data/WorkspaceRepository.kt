@@ -7,6 +7,7 @@ import com.cgptlite.app.home.ResearchMission
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -92,7 +93,7 @@ class LocalWorkspaceRepository(
 
         val safetySnapshot = exportSnapshotBlocking()
         val timestamp = System.currentTimeMillis()
-        val finalBackup = File(directory, "before-restore-$timestamp.json")
+        val finalBackup = File(directory, "before-restore-$timestamp-${UUID.randomUUID()}.json")
         val temporaryBackup = File.createTempFile("before-restore-", ".tmp", directory)
         try {
             temporaryBackup.writeText(safetySnapshot, Charsets.UTF_8)
