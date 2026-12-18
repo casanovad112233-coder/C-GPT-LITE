@@ -77,9 +77,9 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 | F-012 | VERIFIED GAP | No retention, export and deletion controls for backend data | Users cannot govern stored mission data | Documented retention; authenticated export/delete; deletion verification and audit |
 | F-013 | VERIFIED GAP | No Android secure credential flow; Settings field is session-only | Provider/backend credentials cannot be safely managed | Secrets never enter logs/source/plain preferences; storage threat model and encryption tests pass |
 | F-014 | VERIFIED GAP | No real Android-to-backend integration | Backend queue and Android UI are disconnected | Authenticated API contract integration test creates, lists, cancels/updates supported mission states |
-| F-015 | PARTIAL — UI TESTS ADDED; EMULATOR CI PENDING | Four input-validation unit tests and Compose UI tests for navigation, Home capture, R&D mission creation and Knowledge note creation are now in source. | Tests may still expose lifecycle, persistence or semantics issues | Android CI must execute unit and emulator UI tests; add DB migration/restart and ViewModel failure tests |
+| F-015 | PARTIAL — UNIT/COMPOSE/DB/THEME TEST SOURCES PRESENT; CI PENDING | Four input-validation unit tests, Compose workflow tests, database migration/export tests, and new theme persistence/fallback tests are present in source. | Coverage exists but has not been verified on this remediation head. | Android CI must execute JVM and emulator tests; add ViewModel failure/retry, DB restart, and recovery tests |
 | F-016 | VERIFIED GAP | Android CI artifact upload failed due GitHub storage quota | Reviewers cannot download that run's APK | Artifact path works after quota is available, or a verified alternate distribution path is documented; build and upload outcomes reported separately |
-| F-017 | VERIFIED GAP | Gradle Wrapper absent | Local builds are not reproducible by a standard wrapper command | Checked-in wrapper scripts/JAR/properties, pinned distribution and clean-machine build pass |
+| F-017 | PARTIAL — CI WRAPPER BOOTSTRAP ADDED; CHECKED-IN WRAPPER PENDING | Android CI now generates the authentic Gradle 9.6.0 wrapper from the pinned official distribution checksum and uploads wrapper files as an artifact. | Standard local `android/gradlew` is not available until artifact review and commit. | Review wrapper scripts/JAR/properties, commit them under `android/`, then prove a clean checkout build |
 | F-018 | VERIFIED GAP | No real device/emulator visual or functional QA evidence | Layout, navigation, keyboard, scrolling and lifecycle issues remain unknown | Evidence from at least one supported phone emulator/device; screenshots plus test checklist |
 | F-019 | VERIFIED GAP | No explicit network permission in Android manifest | Remote networking cannot work as currently configured | Permission and secure network policy added only with actual network feature; cleartext traffic disabled by default |
 | F-020 | NEEDS TEST | Production deployment boundary and backend exposure controls | Prototype could be exposed prematurely | Confirm no public deployment; threat model, TLS, auth, tenant isolation and ops gates pass before exposure |
@@ -107,7 +107,7 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 | F-037 | VERIFIED GAP | No notification/scheduling/resume workflow | Long-running work cannot reliably notify or resume | User-controlled notifications, schedules, pause/resume and missed-run handling |
 | F-038 | VERIFIED GAP | No localization/accessibility implementation evidence | Bengali/English use and accessible operation are unproven | Localization, dynamic text, TalkBack labels, scalable text, contrast and keyboard tests |
 | F-039 | NEEDS TEST | App startup, crash/ANR, memory, battery, low-bandwidth and offline behavior | User experience may degrade on real Android devices | Baseline performance tests on defined minimum/target devices and network profiles |
-| F-040 | NEEDS TEST | Data backup/restore, export format, sync conflict and account deletion semantics | Data integrity may fail during device change or recovery | Tested backup/restore/export/delete and conflict policy with no silent overwrite |
+| F-040 | PARTIAL — LOCAL IMPORT/RESTORE IMPLEMENTED; TESTS PENDING | Local export, strict versioned import validation, restore preview, merge with ID-conflict skips, and explicitly confirmed replace with private safety copy and one SQLite transaction are implemented. | Backup/recovery code and test sources exist, but runtime execution/restart/recovery evidence is not yet available. Cloud sync conflicts and account deletion remain out of scope. | Run instrumentation tests on emulator/device; add restart/rollback coverage; define cloud sync and account deletion only when those services exist |
 
 ### P2 — Advanced capabilities after P0/P1 are stable
 
@@ -123,6 +123,9 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 | F-048 | VERIFIED GAP | Browser/external tool integrations | Allowlisted connectors, preview, approval, audit and revocation |
 | F-049 | VERIFIED GAP | Team workspaces/RBAC/organization billing | Build only after single-user tenant isolation and security are proven |
 | F-050 | NEEDS TEST | Analytics/telemetry and crash reporting privacy | Opt-in/minimized telemetry, no prompt/secret leakage, retention controls |
+| F-051 | FIX IMPLEMENTED — BUILD PENDING | `AppNavigation.kt` contained literal `\\n` sequences in the Settings branch rather than line breaks; replaced with valid Kotlin navigation wiring. | The malformed source was a compile blocker. | Kotlin compilation and five-destination navigation test pass on the remediation branch |
+| F-052 | FIX IMPLEMENTED — BACKEND TEST PENDING | `secrets.compare_digest(str, str)` raises `TypeError` for non-ASCII credential strings; backend auth now compares UTF-8 byte strings and returns 401. | Malformed Authorization input could become an unhandled 500 instead of a safe rejection. | Regression tests prove non-ASCII bearer values return 401 and missing server token fails closed with 503; backend CI passes |
+| F-053 | IMPLEMENTED — ANDROID TESTS PENDING | Local JSON backup restore was missing. Added bounded/versioned parser, preview, merge with ID conflict reporting, explicit replace confirmation, pre-restore internal safety snapshot, and atomic SQLite transaction. | Users can restore tasks, local research plans, and notes while preserving existing IDs and avoiding silent overwrite. | Emulator tests prove merge, replace, backup preservation, invalid-version rejection, duplicate-ID rejection, size bound, and post-restore data; physical device/recovery drill still required |
 
 ---
 
@@ -404,4 +407,44 @@ A feature can be marked **DONE** only when all are true:
 - **H-005 — Real local workflows:** R&D can save/delete local mission plans (always labelled PLANNED, not executed); Knowledge can save/delete local notes; AI Hub can save a preferred provider locally (not a connection); Settings explains local-only/offline and data-loss boundaries and exports tasks/missions/notes to a versioned JSON file via the Android document picker. Draft fields clear only after successful writes.
 - **H-006 — Compose interaction tests:** added emulator tests for all five destinations, Home task capture/completion, R&D mission creation, Knowledge note creation and provider preference persistence. Added v1→v2 SQLite migration and JSON export instrumentation tests. Android CI now includes an emulator step for `connectedDebugAndroidTest`; both workflows use per-branch concurrency to cancel stale validation runs.
 - **Verification status at authoring:** GitHub Actions has not yet reported the new Android build + unit + emulator test chain. Source changes are committed to `audit/fix`; do not mark H-002–H-006 fully verified until CI passes and a real device/emulator review is completed.
-- **Known gaps:** no AI chat/provider adapter, no BOT executor, no cloud sync or import/restore, no Room/DataStore adoption, no Gradle Wrapper, and no real device visual QA. SQLite is intentionally used for this incremental migration because the app already stores user tasks in that database; introducing Room now would add a second schema migration risk before the current data has migration tests.
+- **Known gaps:** no AI chat/provider adapter, no BOT executor, no cloud sync, no account deletion flow, no Gradle Wrapper committed yet, and no real device visual QA. Local backup import/restore source is now implemented but its tests are pending. SQLite is intentionally used for this incremental migration because the app already stores user tasks in that database; introducing Room now would add a second schema migration risk before the current data has migration tests.
+
+
+## 12. Implementation log — 2026-12-19 P0 remediation branch
+
+### F-051 — malformed Settings navigation source
+
+- **Evidence:** `android/app/src/main/java/com/cgptlite/app/AppNavigation.kt` line 79 contained literal backslash-n sequences in Kotlin source. Direct read from the `audit/fix` branch confirmed the malformed line.
+- **Root cause:** source was written with escaped newline text rather than actual newlines in the Settings branch.
+- **Fix:** replaced that branch with normal Kotlin syntax while preserving the selected-theme state, persistence call, error message, and Settings screen parameters.
+- **Regression coverage:** added `ThemePreferenceStoreTest` for persisted theme read-back and fallback to `SYSTEM` on an unknown stored value.
+- **Verification:** source update and test-file commit are confirmed on `fix/p0-completion`; Android compilation and emulator tests are NOT RUN yet.
+
+### F-017 — standalone Android Gradle project and wrapper bootstrap
+
+- **Fix:** moved Gradle settings, plugin declarations, and Gradle properties to `android/`; the Android app module is now `:app`. Removed obsolete root Android Gradle files.
+- **CI:** Android workflow runs from `android/`, pins Gradle 9.6.0 and a SHA-256 distribution checksum, generates a wrapper if absent, builds the APK, runs JVM tests and API 35 emulator tests, and attempts to publish the authentic wrapper as an artifact.
+- **Verification:** workflow source has been committed and read-back is pending. Wrapper binary is not yet checked into the repository; CI result and artifact are pending.
+
+### Branching / preservation
+
+- Created `fix/p0-completion` from `audit/fix` so the 99-commit application implementation remains the base.
+- `main`, `audit/fix`, PR #1 and PR #2 have not been merged or force-pushed.
+- `fix/android-build-bootstrap` is retained as a separate earlier branch; it is not the base for this remediation.
+
+### F-052 — non-ASCII bearer token could raise TypeError
+
+- **Evidence:** the previous `require_auth` passed Python `str` values directly to `secrets.compare_digest`; its string overload accepts ASCII only.
+- **Fix:** both supplied and expected bearer values are encoded as UTF-8 bytes before constant-time comparison. Missing credentials compare against an empty byte string and return 401; missing server configuration remains 503.
+- **Regression coverage:** added direct tests for non-ASCII supplied credentials (401) and missing configured token (503).
+- **Verification:** code and tests committed on `fix/p0-completion`; backend test command has NOT RUN yet on this head.
+
+### F-053 — safe local backup import/restore
+
+- **Scope:** `cgpt-lite-local-workspace` schema version 1 JSON only; tasks, research plans and notes. Provider settings, AI conversations, credentials and cloud data are intentionally not included.
+- **Validation:** 5 MiB maximum input, maximum 10,000 records per collection, exact format/schema version, required typed fields, positive unique IDs per collection, bounded trimmed titles/note body, non-negative timestamps, boolean task completion and `PLANNED` mission status.
+- **Merge:** keeps local data; imports original IDs where available and skips/report counts on primary-key collisions.
+- **Replace:** requires a second explicit confirmation; saves an app-private `filesDir/workspace-backups` safety snapshot first and replaces only the three local workspace tables inside one SQLite transaction. A failure inside the transaction rolls back the table changes.
+- **UI:** user selects JSON through Android's document picker, sees a record-count preview, then chooses Merge, Replace or Cancel. Settings is vertically scrollable.
+- **Tests added:** merge/collision handling, replace/original-ID preservation, private safety backup content, invalid version leaves existing records untouched, duplicate IDs and size cap. The Settings navigation test also checks the restore entry point.
+- **Verification:** code and tests committed on `fix/p0-completion`; Android build and instrumentation tests have NOT RUN because GitHub Actions jobs on this branch fail before creating runner steps. Physical-device QA remains NOT RUN.

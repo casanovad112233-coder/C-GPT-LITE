@@ -62,7 +62,10 @@ internal fun CgptLiteApp() {
                             NavigationBarItem(
                                 modifier = Modifier.testTag("nav_${tab.name.lowercase()}"),
                                 selected = selectedTab == tab.name,
-                                onClick = { selectedTab = tab.name },
+                                onClick = {
+                                    if (tab == AppTab.HOME) homeViewModel.refresh()
+                                    selectedTab = tab.name
+                                },
                                 icon = { Icon(tab.icon, contentDescription = tab.label) },
                                 label = { Text(tab.label) }
                             )
@@ -76,7 +79,22 @@ internal fun CgptLiteApp() {
                     AppTab.AI_HUB -> AiHubScreen(screenModifier)
                     AppTab.R_AND_D -> ResearchScreen(workspaceViewModel, screenModifier)
                     AppTab.KNOWLEDGE -> KnowledgeScreen(workspaceViewModel, screenModifier)
-                    AppTab.SETTINGS -> SettingsScreen(\n                        viewModel = workspaceViewModel,\n                        modifier = screenModifier,\n                        selectedTheme = AppThemeChoice.valueOf(selectedTheme),\n                        themeSaveError = themeSaveError,\n                        onThemeSelected = { choice ->\n                            runCatching { themeStore.write(choice) }\n                                .onSuccess {\n                                    selectedTheme = choice.name\n                                    themeSaveError = null\n                                }\n                                .onFailure { themeSaveError = it.message ?: "Could not save theme preference." }\n                        }\n                    )
+                    AppTab.SETTINGS -> SettingsScreen(
+                        viewModel = workspaceViewModel,
+                        modifier = screenModifier,
+                        selectedTheme = AppThemeChoice.valueOf(selectedTheme),
+                        themeSaveError = themeSaveError,
+                        onThemeSelected = { choice ->
+                            runCatching { themeStore.write(choice) }
+                                .onSuccess {
+                                    selectedTheme = choice.name
+                                    themeSaveError = null
+                                }
+                                .onFailure {
+                                    themeSaveError = it.message ?: "Could not save theme preference."
+                                }
+                        }
+                    )
                 }
             }
         }

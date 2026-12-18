@@ -3,6 +3,8 @@ package com.cgptlite.app.settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,7 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -28,11 +33,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cgptlite.app.AppThemeChoice
+import com.cgptlite.app.data.WorkspaceBackupCodec
+import com.cgptlite.app.data.WorkspaceBackupPreview
 import com.cgptlite.app.workspace.WorkspaceViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 
 @Composable
 fun AiHubScreen(modifier: Modifier = Modifier) {
@@ -93,6 +101,86 @@ fun SettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var exportMessage by remember { mutableStateOf<String?>(null) }
+    var restoreMessage by remember { mutableStateOf<String?>(null) }
+    var restoreError by remember { mutableStateOf<String?>(null) }
+    var pendingRestoreSnapshot by remember { mutableStateOf<String?>(null) }
+    var restorePreview by remember { mutableStateOf<WorkspaceBackupPreview?>(null) }
+    var showReplaceConfirmation by remember { mutableStateOf(false) }
+    var isRestoring by remember { mutableStateOf(false) }
+
+    val restoreLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) {
+            restoreMessage = "Restore cancelled. No data was changed."
+        } else {
+            scope.launch {
+                try {
+                    val snapshot = withContext(Dispatchers.IO) {
+                        val input = context.contentResolver.openInputStream(uri)
+                            ?: error("Could not open the selected backup file.")
+                        input.use { stream ->
+                            val output = ByteArrayOutputStream()
+                            val buffer = ByteArray(8 * 1024)
+                            var total = 0
+                            while (true) {
+                                val count = stream.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                require(total <= WorkspaceBackupCodec.MAX_BACKUP_BYTES) {
+                                    "Backup is larger than the 5 MB limit."
+                                }
+                                output.write(buffer, 0, count)
+                            }
+                            String(output.toByteArray(), Charsets.UTF_8)
+                        }
+                    }
+                    val preview = withContext(Dispatchers.Default) {
+                        viewModel.previewSnapshot(snapshot)
+                    }
+                    pendingRestoreSnapshot = snapshot
+                    restorePreview = preview
+                    restoreError = null
+                    restoreMessage = null
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    pendingRestoreSnapshot = null
+                    restorePreview = null
+                    restoreError = error.message ?: "Could not read or validate this backup."
+                }
+            }
+        }
+    }
+
+    fun applyRestore(replaceExisting: Boolean) {
+        val snapshot = pendingRestoreSnapshot ?: return
+        scope.launch {
+            isRestoring = true
+            restoreError = null
+            try {
+                val result = viewModel.restoreSnapshot(snapshot, replaceExisting)
+                restoreMessage = buildString {
+                    append(if (replaceExisting) "Workspace replaced. " else "Workspace merged. ")
+                    append("Added ${result.addedTasks} tasks, ${result.addedMissions} missions, ")
+                    append("${result.addedNotes} notes.")
+                    val skipped = result.skippedTasks + result.skippedMissions + result.skippedNotes
+                    if (skipped > 0) append(" Skipped $skipped ID conflicts.")
+                    append(" Safety copy: ${result.safetyBackupFileName}")
+                }
+                pendingRestoreSnapshot = null
+                restorePreview = null
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                restoreError = error.message ?: "Restore failed. Existing data was preserved."
+            } finally {
+                isRestoring = false
+                showReplaceConfirmation = false
+            }
+        }
+    }
+
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
@@ -117,7 +205,7 @@ fun SettingsScreen(
         }
     }
     Column(
-        modifier = modifier.fillMaxSize().padding(18.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -154,7 +242,14 @@ fun SettingsScreen(
                     onClick = { exportLauncher.launch("cgpt-lite-local-backup.json") },
                     modifier = Modifier.fillMaxWidth().testTag("export_local_data")
                 ) { Text("Export local data (JSON)") }
+                OutlinedButton(
+                    onClick = { restoreLauncher.launch(arrayOf("*/*")) },
+                    enabled = !isRestoring,
+                    modifier = Modifier.fillMaxWidth().testTag("restore_local_data")
+                ) { Text("Import / restore backup") }
                 exportMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
+                restoreMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
+                restoreError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
@@ -166,8 +261,65 @@ fun SettingsScreen(
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Data safety", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("Export creates a JSON backup of tasks, research plans and notes. Restore/import is not implemented yet. Do not uninstall or clear app storage until you have verified your exported backup.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Import validates the version, record types, IDs, and size before changing data. Merge preserves existing IDs and skips collisions. Replace saves a private safety copy first and applies the imported rows in one SQLite transaction. Exported JSON contains the local notes and task text in readable form; store it privately. The app does not upload it.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }
+
+    val preview = restorePreview
+    if (preview != null && pendingRestoreSnapshot != null) {
+        AlertDialog(
+            onDismissRequest = { if (!isRestoring) { restorePreview = null; pendingRestoreSnapshot = null } },
+            title = { Text("Review workspace backup") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("The file passed format and size validation.")
+                    Text("Tasks: ${preview.taskCount}")
+                    Text("Research plans: ${preview.missionCount}")
+                    Text("Knowledge notes: ${preview.noteCount}")
+                    Text("Choose how to apply it. Merge keeps current records and skips imported ID conflicts.")
+                }
+            },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        enabled = !isRestoring,
+                        onClick = { applyRestore(replaceExisting = false) }
+                    ) { Text(if (isRestoring) "Restoring…" else "Merge") }
+                    TextButton(
+                        enabled = !isRestoring,
+                        onClick = { showReplaceConfirmation = true }
+                    ) { Text("Replace…") }
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isRestoring,
+                    onClick = { restorePreview = null; pendingRestoreSnapshot = null }
+                ) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showReplaceConfirmation) {
+        AlertDialog(
+            onDismissRequest = { if (!isRestoring) showReplaceConfirmation = false },
+            title = { Text("Replace all local workspace data?") },
+            text = {
+                Text("This replaces current tasks, research plans, and notes with the selected backup. A private safety copy is saved before the SQLite transaction. Continue only if this is the intended backup.")
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !isRestoring,
+                    onClick = { applyRestore(replaceExisting = true) }
+                ) { Text(if (isRestoring) "Restoring…" else "Replace local data") }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isRestoring,
+                    onClick = { showReplaceConfirmation = false }
+                ) { Text("Keep current data") }
+            }
+        )
     }
 }

@@ -1,93 +1,148 @@
 # C~GPT-LITE — Current Engineering Handoff
 
-**Updated:** 2026-12-18  
+**Updated:** 2026-12-19 (Asia/Dhaka)  
 **Repository:** `casanovad112233-coder/C-GPT-LITE`  
-**Working branch:** `audit/fix`  
-**Draft PR:** [#1](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1) — targets `main`; not merged.  
-**Current branch head at handoff preparation:** `592cf3d2969671986c894470ecdf29dfa6ddb06c` (subsequent documentation commits may advance it; always re-fetch PR head before editing).
+**Current remediation branch:** `fix/p0-completion`  
+**Branch base:** `audit/fix` (the richer 99-commit implementation branch)  
+**PR #1:** Draft/Open; targets `main`; not merged.  
+**PR #2:** Draft/Open; targets `main`; not merged.  
+**Main:** unchanged.
 
-## Goal and non-negotiable rules
+## Product goal
 
-Build a dependable local-first Android AI workbench around **Reason → Execute → Audit**. Preserve five tabs: Home, AI Hub, R&D, Knowledge, Settings.
+Build a dependable, local-first Android AI workbench around **Reason → Execute → Audit**. Preserve exactly five top-level destinations: Home, AI Hub, R&D, Knowledge, Settings.
 
-Truth, evidence, permissions, data integrity, maintainability and recovery are core requirements. Every fix needs a finding, evidence, root cause, acceptance criteria, tests and an honest status. Never claim an unimplemented feature, unrun test, unavailable device check, or unverified deployment as complete.
+The product strategy is to make the workflow Ask → Choose → Work → Verify → Keep → Act. Trust, source provenance, user control, permission boundaries, data integrity, cost transparency and recoverability are core requirements.
 
-Do not merge to `main`, force-push, deploy production, spend money, or perform destructive data changes without explicit approval.
+Do not describe local plans, provider preferences, mocked calls, queued records or UI controls as live AI/BOT execution.
 
-## Repository organization
+## Branch strategy
 
-- `AGENTS.md` — repository-wide instructions for developers and AI agents.
-- `docs/REPOSITORY_STRUCTURE.md` — audited app tree, module ownership, file placement, keep/delete rules and build entry points.
-- `README.md` — project entry point and quick links.
-- `android/` — Android Kotlin/Compose client.
-- `backend/` — FastAPI prototype.
-- `.github/workflows/` — Android and backend CI.
-- `docs/` — architecture, product strategy, acceptance standard, audit register, feature specs and handoff.
+- `audit/fix` contains 99 commits beyond `main`, including feature UI decomposition, local task/mission/note workflows, repository and SQLite layers, tests, product strategy and the master audit register.
+- `fix/p0-completion` was created from `audit/fix` to preserve that work while applying P0 remediation.
+- `fix/android-build-bootstrap` was created earlier from `main`; it remains separate and must not replace the richer implementation branch.
+- Do not merge or force-push. Keep PR #1 and PR #2 Draft/Open; keep `main` unchanged unless explicitly approved.
 
-## Audited Android source map
+## Current repository structure
 
-- `MainActivity.kt`: lifecycle host.
-- `AppNavigation.kt`: five-tab navigation and ViewModel wiring.
-- `CgptLiteTheme.kt`: current fixed Material 3 dark color scheme.
-- `home/`: Home screen, ViewModel and workspace models.
-- `workspace/`: R&D and Knowledge screens/ViewModel.
-- `settings/`: AI Hub/Settings screens and local provider preference.
-- `data/WorkspaceRepository.kt`: repository boundary.
-- `data/local/LocalWorkspaceDatabase.kt`: versioned SQLite database.
-- `src/test/`: JVM tests.
-- `src/androidTest/`: Compose/navigation/database instrumentation tests.
+- `android/` is now the standalone Android Gradle project root.
+  - `android/settings.gradle.kts` includes module `:app`.
+  - `android/build.gradle.kts` pins AGP 9.5.3 and Compose compiler plugin 2.2.10.
+  - `android/gradle.properties` enables AndroidX and AGP built-in Kotlin.
+  - `android/app/` contains the preserved Kotlin/Compose application.
+  - Authentic Gradle Wrapper scripts/JAR/properties are NOT yet checked into Git. CI generates them from Gradle 9.6.0 and uploads an artifact when artifact storage permits.
+- `backend/` is a FastAPI + SQLite prototype.
+- `.github/workflows/` contains separate `android.yml` and backend CI.
+- `docs/` contains product strategy, audit register, acceptance standard, architecture, local workflow contract and handoff.
 
-Full audited tree and ownership rules are in `docs/REPOSITORY_STRUCTURE.md`.
+## Verified P0 work in this branch
 
-## Actual feature state — do not overclaim
+### F-051 — malformed Settings navigation source
 
-| Tab | Implemented | Not implemented |
+- `android/app/src/main/java/com/cgptlite/app/AppNavigation.kt` contained literal `\\n` escape sequences in the Settings branch; it was replaced with normal Kotlin line breaks while preserving the theme-store callback.
+- Added `android/app/src/androidTest/java/com/cgptlite/app/ThemePreferenceStoreTest.kt` for preference persistence and fallback on an unknown stored value.
+- Source commits are confirmed on this branch.
+- Android compilation and instrumentation execution are still PENDING.
+
+### F-052 — backend Unicode bearer-token failure
+
+- Updated `require_auth` to compare UTF-8 byte strings, avoiding `TypeError` for non-ASCII credentials.
+- Added regression tests for non-ASCII authorization (401) and missing server token configuration (503).
+- Existing mission pagination implementation remains intact.
+- Backend tests are NOT RUN on this remediation head.
+
+### F-053 — local workspace backup import/restore implemented; tests pending
+
+- Added `WorkspaceBackupCodec` for strict version-1 JSON validation, 5 MiB maximum size, up to 10,000 records per collection, field validation and duplicate-ID rejection.
+- Settings opens a JSON document, shows a task/mission/note count preview, then allows Merge or a second-confirmation Replace.
+- Merge preserves local rows and skips imported primary-key conflicts with explicit counts.
+- Replace writes an app-private safety JSON to `filesDir/workspace-backups`, then replaces the three workspace tables in one SQLite transaction. Failure within the transaction rolls back.
+- Original IDs and existing data semantics are preserved. No provider credentials or cloud data are in this format.
+- Added `WorkspaceBackupRestoreTest` for merge, collisions, replace, original-ID restoration, safety backup, invalid schema, duplicate IDs and size limit; updated the Settings UI test to assert the restore entry point.
+- **Tests NOT RUN:** instrumentation suite still awaits a usable GitHub runner/API 35 emulator.
+
+### F-017 — reproducible Android project root / wrapper bootstrap
+
+- Moved settings, plugin declarations and Gradle properties under `android/`.
+- Removed the obsolete root Android Gradle files.
+- Android CI now runs from `android/`, pins Gradle 9.6.0 and its distribution SHA-256, generates the wrapper if missing, builds the APK, runs JVM tests and API 35 instrumentation tests, and attempts to upload wrapper/APK artifacts.
+- CI has not yet been verified for the latest remediation commit. Wrapper binary remains pending artifact generation and review.
+
+## Existing app behavior — exact boundary
+
+| Tab | Implemented | Still missing |
 |---|---|---|
-| Home | Local task create/complete/delete | AI chat |
-| AI Hub | Persist preferred provider locally | Provider connection, credentials, model calls |
-| R&D | Local mission plans with `PLANNED` status | BOT execution, scheduler, remote mission submission |
-| Knowledge | Local notes | RAG, document ingestion, cloud indexing |
-| Settings | Local information and JSON export | Import/restore, cloud sync, account management |
+| Home | Local task capture/list/complete/delete | Real AI chat and conversation history |
+| AI Hub | Local preferred-provider selection | Credentials, real provider adapters, model selector/router and comparison |
+| R&D | Local research plans stored as `PLANNED` | Eight-BOT runtime, scheduler, approvals, pause/resume and audit |
+| Knowledge | Local notes | PDF/text/CSV ingestion, RAG, source citations, memory controls and knowledge graph |
+| Settings | Theme preference, local privacy information, JSON export and validated local backup import/restore | Account, cloud sync, budget/usage and full privacy dashboard |
 
-Database `cgpt_home.db`: schema v1 `home_tasks` preserved; schema v2 adds `research_missions` and `knowledge_notes`. Export is not restore. Preferred provider is not connected.
+Database `cgpt_home.db` preserves schema v1 `home_tasks`; schema v2 adds `research_missions` and `knowledge_notes`. Export is not restore. Do not uninstall or clear app data if local records matter without first making and validating an external export.
 
-Backend is a prototype with shared bearer-token access and no user identity/tenant isolation. Do not expose publicly as a multi-user service.
+## Backend security boundary
 
-## Repository cleanup performed
+The FastAPI backend uses one shared environment-configured bearer token and a shared mission table. It has no user identity or per-user ownership. Provider endpoints return `adapter_pending`; missions can be queued/listed but are not executed.
 
-- Added root `AGENTS.md` with project boundaries, engineering workflow, data safety, Git rules, security boundaries and test expectations.
-- Added `docs/REPOSITORY_STRUCTURE.md` with the audited app tree, module ownership, file placement rules, keep/delete policy and build entry points.
-- Reworked `README.md` into the project entry point with links to the canonical engineering documents.
-- No tracked files were deleted: the audited tree contained no obvious generated build output, IDE state, local database, cache, APK, or secret. Existing docs contain valuable product decisions, acceptance criteria, audit history and handoff context.
-- Root `.gitignore` already excludes the main build/IDE/Python/cache/database/environment/signing-key patterns.
-- Gradle Wrapper is absent; add authentic wrapper scripts/JAR/properties and verify them rather than fabricating binaries.
+Do NOT expose this backend as a public multi-user service. Before remote AI or missions, implement identity/session lifecycle, authorization, tenant isolation, secret management, TLS, rate limits/quotas, request bounds, retention/deletion, audit, idempotency, monitoring and cross-user negative tests.
 
-## CI and verification
+## Master gap register
 
-The latest previously inspected CI job logs could not be retrieved (GitHub returned `404 BlobNotFound`), so the exact failure root cause was UNKNOWN. The current documentation-only commits have not yet been independently verified by a fresh CI run in this handoff.
+`docs/MASTER_AUDIT_AND_APP_TREE.md` tracks 51 findings:
 
-- Android workflow: `.github/workflows/android-ci.yml`; builds debug APK, runs JVM test task and API 35 emulator instrumentation.
-- Backend workflow: `.github/workflows/backend-ci.yml`.
-- Historical CI results are not proof for the current branch head.
-- No physical-device QA has been evidenced.
-- No local Android Studio/emulator or developer PC shell has been verified in this environment.
+- P0: real chat/provider adapters, streaming/cancel/retry, durable conversations, BOT runtime, Truth Core, independent verification, error recovery, tenant security, limits/quotas, deletion/retention, credential handling, Android/backend integration, test evidence, wrapper, device QA and network policy.
+- P1: model routing/comparison, source/citation UI, projects, user-governed memory, documents, multimodal input, onboarding, usage/budget and audit.
+- P2: RAG, knowledge graph, skill/fine-tuning pipelines, BOT collaboration, local model runtime, external tools and teams.
+- Needs test: performance, backup/restore, telemetry privacy and release exposure.
+- Undecided: bot-created-bot authority. It remains disabled.
 
-## Railway status
+The 53-item register is sourced from repository audit; F-051 records the malformed Kotlin source fix, F-052 the backend Unicode authentication fix, and F-053 the local backup import/restore feature.
 
-Railway project discovery returned an empty accessible-project list in this session. No Railway project, service, deployment, domain, or database was created or modified. Railway is not required to organize the GitHub source tree. Revisit Railway only when a specific backend/service deployment target is identified and available.
+## Toolchain
 
-## Current structural findings / next steps
+- JDK 17.
+- Android Gradle Plugin 9.5.3.
+- Gradle 9.6.0.
+- Kotlin built-in support supplied by AGP 9.5.
+- Compose compiler plugin 2.2.10.
+- Compile SDK API 37.2, Build Tools 36.0.0, min SDK 26, target SDK 37.
+- Termux device observed as ARM64/aarch64 with JDK 17 installed; Android SDK, `sdkmanager`, `adb`, and local Gradle were absent at last inspection.
 
-1. Re-fetch PR #1 and current branch head before any further edit; PR metadata showed `mergeable: false` after the latest documentation commits. Investigate the reason before attempting any merge or branch operation.
-2. Trigger/check Android and backend CI for the exact current head; inspect actionable logs. Do not guess at previous log failures.
-3. Add authentic Gradle Wrapper and verify clean-checkout build.
-4. Inspect and validate the Android toolchain/dependency versions and CI runner/SDK compatibility.
-5. Continue app feature implementation only through the finding → root cause → design → implementation → integration → automated tests → device tests → recovery tests → verified lifecycle.
-6. Implement independent theme selection from the existing fixed `CgptLiteTheme.kt` and the existing theme/device specification.
-7. Continue secure provider connection and real AI chat only after credential storage, auth, cancellation, cost limits and error handling are designed.
-8. Add safe import/restore only with schema validation, preview, explicit merge/replace, backup-before-restore, transaction/rollback and integrity verification.
-9. Keep PR #1 Draft/Open and `main` unchanged until explicit approval.
+## Current verification state
+
+- GitHub source changes: confirmed.
+- Kotlin syntax fix: source-level correction confirmed; compile NOT RUN.
+- Theme store test source: added; test NOT RUN.
+- Android APK build: NOT RUN on this remediation head.
+- Android emulator tests: NOT RUN on this remediation head.
+- Backend pytest: not rerun on this remediation head.
+- Physical-device QA: NOT RUN.
+- Gradle wrapper: not checked into Git.
+- No release, production deployment or merge performed.
+
+## Next actions
+
+1. Run `bash scripts/termux-kotlin-setup.sh` in the user's Termux session and verify the Kotlin/JVM smoke test.
+2. Confirm the latest CI run for this exact branch head. Current branch runs complete as failure within seconds, with blank `runner_name`, empty `steps`, and no downloadable logs (`BlobNotFound`). This appears to fail before runner steps; root cause is UNKNOWN and should be checked in repository Actions settings/GitHub service state.
+3. Download `cgpt-lite-gradle-wrapper` artifact; inspect the scripts, wrapper JAR and properties; verify Gradle version and distribution checksum; commit authentic wrapper files under `android/`.
+4. Run `cd android && ./gradlew :app:assembleDebug :app:testDebugUnitTest` on a clean checkout.
+5. Run `./gradlew :app:connectedDebugAndroidTest` on an API 35 emulator and complete physical-device QA separately.
+6. Execute the added backup import/restore instrumentation tests on API 35; add process-restart and physical-device recovery checks.
+7. Complete the first real end-to-end AI conversation only after a provider/credential threat model, request cancellation, cost limits, persistent conversation model and error handling are defined.
+8. Harden backend identity and tenant isolation before any remote mission execution or public exposure.
+
+## Termux Kotlin setup (user-run)
+
+The user's Termux cannot be controlled remotely. The repository now includes `scripts/termux-kotlin-setup.sh`; run it from the repository root:
+
+```bash
+bash scripts/termux-kotlin-setup.sh
+```
+
+The script adds a shell function that passes the Termux Jansi library path. This addresses the ARM64 Termux/Jansi issue reported by the Termux package maintainers.
+
+This Kotlin CLI compiler is for Kotlin/JVM source experimentation; it does not replace the Android SDK or compile the Compose APK by itself. The script has not been executed on the user's phone.
 
 ## Handoff rule
 
-Before continuing, read `AGENTS.md`, `docs/REPOSITORY_STRUCTURE.md`, and `docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md`. Re-check the live branch head and PR state. Update this file with exact commits, tests actually run, results, blockers and next actions after each substantial work session.
+Before continuing, re-fetch the current branch head, read `AGENTS.md`, `docs/REPOSITORY_STRUCTURE.md`, and `docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md`, then continue from the highest verified milestone. Tests that were added but not run remain NOT RUN.

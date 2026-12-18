@@ -6,6 +6,8 @@ import com.cgptlite.app.home.KnowledgeNote
 import com.cgptlite.app.home.ResearchMission
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -27,10 +29,13 @@ interface WorkspaceRepository {
     suspend fun addNote(title: String, body: String)
     suspend fun deleteNote(id: Long)
     suspend fun exportSnapshot(): String
+    fun previewSnapshot(snapshot: String): WorkspaceBackupPreview
+    suspend fun restoreSnapshot(snapshot: String, replaceExisting: Boolean): WorkspaceRestoreResult
 }
 
 class LocalWorkspaceRepository(
-    private val store: LocalWorkspaceDatabase
+    private val store: LocalWorkspaceDatabase,
+    private val backupDirectory: File? = null
 ) : WorkspaceRepository {
     override suspend fun tasks() = withContext(Dispatchers.IO) { store.listTasks() }
     override suspend fun addTask(title: String) {
@@ -68,6 +73,52 @@ class LocalWorkspaceRepository(
     }
 
     override suspend fun exportSnapshot(): String = withContext(Dispatchers.IO) {
+        exportSnapshotBlocking()
+    }
+
+    override fun previewSnapshot(snapshot: String): WorkspaceBackupPreview =
+        WorkspaceBackupCodec.preview(snapshot)
+
+    override suspend fun restoreSnapshot(
+        snapshot: String,
+        replaceExisting: Boolean
+    ): WorkspaceRestoreResult = withContext(Dispatchers.IO) {
+        // Validate the entire document before writing a safety copy or touching SQLite.
+        val parsed = WorkspaceBackupCodec.parse(snapshot)
+        val directory = backupDirectory
+            ?: error("Internal safety-backup storage is not configured.")
+        check(directory.exists() || directory.mkdirs()) {
+            "Could not create the internal safety-backup directory."
+        }
+
+        val safetySnapshot = exportSnapshotBlocking()
+        val timestamp = System.currentTimeMillis()
+        val finalBackup = File(directory, "before-restore-$timestamp-${UUID.randomUUID()}.json")
+        val temporaryBackup = File.createTempFile("before-restore-", ".tmp", directory)
+        try {
+            temporaryBackup.writeText(safetySnapshot, Charsets.UTF_8)
+            check(temporaryBackup.renameTo(finalBackup)) {
+                "Could not save the safety backup. No workspace data was changed."
+            }
+        } finally {
+            if (temporaryBackup.exists()) temporaryBackup.delete()
+        }
+
+        // The database applies all rows in one transaction; failures roll back.
+        val counts = store.restoreWorkspace(parsed, replaceExisting)
+        WorkspaceRestoreResult(
+            addedTasks = counts.addedTasks,
+            addedMissions = counts.addedMissions,
+            addedNotes = counts.addedNotes,
+            skippedTasks = counts.skippedTasks,
+            skippedMissions = counts.skippedMissions,
+            skippedNotes = counts.skippedNotes,
+            safetyBackupFileName = finalBackup.name,
+            replacedExistingData = replaceExisting
+        )
+    }
+
+    private fun exportSnapshotBlocking(): String {
         val root = JSONObject()
             .put("format", "cgpt-lite-local-workspace")
             .put("schema_version", 1)
@@ -100,6 +151,6 @@ class LocalWorkspaceRepository(
                     .put("updated_at", note.updatedAt))
             }
         })
-        root.toString(2)
+        return root.toString(2)
     }
 }

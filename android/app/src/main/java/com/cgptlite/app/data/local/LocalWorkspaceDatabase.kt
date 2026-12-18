@@ -183,6 +183,90 @@ class LocalWorkspaceDatabase(context: Context, databaseName: String = DATABASE_N
         return writableDatabase.delete(TABLE_TASKS, "$COLUMN_ID = ?", arrayOf(id.toString())) == 1
     }
 
+    /**
+     * Applies a previously validated backup in one SQLite transaction.
+     * MERGE preserves existing rows and skips imported primary-key collisions.
+     * REPLACE clears only these three workspace tables, then inserts the backup
+     * with original IDs. Any exception rolls the transaction back.
+     */
+    internal fun restoreWorkspace(
+        backup: com.cgptlite.app.data.ParsedWorkspaceBackup,
+        replaceExisting: Boolean
+    ): com.cgptlite.app.data.WorkspaceRestoreCounts {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            if (replaceExisting) {
+                db.delete(TABLE_TASKS, null, null)
+                db.delete(TABLE_MISSIONS, null, null)
+                db.delete(TABLE_NOTES, null, null)
+            }
+
+            var addedTasks = 0
+            var skippedTasks = 0
+            backup.tasks.forEach { task ->
+                val values = ContentValues().apply {
+                    put(COLUMN_ID, task.id)
+                    put(COLUMN_TITLE, task.title)
+                    put(COLUMN_CREATED_AT, task.createdAt)
+                    put(COLUMN_COMPLETED, if (task.completed) 1 else 0)
+                }
+                val inserted = if (replaceExisting) {
+                    db.insertOrThrow(TABLE_TASKS, null, values)
+                } else {
+                    db.insertWithOnConflict(TABLE_TASKS, null, values, SQLiteDatabase.CONFLICT_IGNORE)
+                }
+                if (inserted == -1L) skippedTasks++ else addedTasks++
+            }
+
+            var addedMissions = 0
+            var skippedMissions = 0
+            backup.missions.forEach { mission ->
+                val values = ContentValues().apply {
+                    put(COLUMN_ID, mission.id)
+                    put(COLUMN_TITLE, mission.title)
+                    put(COLUMN_CREATED_AT, mission.createdAt)
+                    put(COLUMN_STATUS, mission.status)
+                }
+                val inserted = if (replaceExisting) {
+                    db.insertOrThrow(TABLE_MISSIONS, null, values)
+                } else {
+                    db.insertWithOnConflict(TABLE_MISSIONS, null, values, SQLiteDatabase.CONFLICT_IGNORE)
+                }
+                if (inserted == -1L) skippedMissions++ else addedMissions++
+            }
+
+            var addedNotes = 0
+            var skippedNotes = 0
+            backup.notes.forEach { note ->
+                val values = ContentValues().apply {
+                    put(COLUMN_ID, note.id)
+                    put(COLUMN_TITLE, note.title)
+                    put(COLUMN_BODY, note.body)
+                    put(COLUMN_UPDATED_AT, note.updatedAt)
+                }
+                val inserted = if (replaceExisting) {
+                    db.insertOrThrow(TABLE_NOTES, null, values)
+                } else {
+                    db.insertWithOnConflict(TABLE_NOTES, null, values, SQLiteDatabase.CONFLICT_IGNORE)
+                }
+                if (inserted == -1L) skippedNotes++ else addedNotes++
+            }
+
+            db.setTransactionSuccessful()
+            return com.cgptlite.app.data.WorkspaceRestoreCounts(
+                addedTasks = addedTasks,
+                addedMissions = addedMissions,
+                addedNotes = addedNotes,
+                skippedTasks = skippedTasks,
+                skippedMissions = skippedMissions,
+                skippedNotes = skippedNotes
+            )
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     companion object {
         private const val DATABASE_NAME = "cgpt_home.db"
         private const val DATABASE_VERSION = 2

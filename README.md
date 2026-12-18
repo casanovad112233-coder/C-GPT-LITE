@@ -1,38 +1,72 @@
 # C~GPT-LITE
 
-A local-first, multi-model AI workstation for Android, built around **Reason → Execute → Audit**.
+A local-first Android AI workbench built around **Reason → Execute → Audit**.
 
-> Early engineering scaffold: live provider adapters, AI chat, and BOT execution are not implemented yet.
+> Current release boundary: the five-tab workspace and local SQLite workflows are implemented. Live AI chat, provider adapters, BOT execution, RAG, and cloud sync are not implemented yet.
 
 ## Start here
 
-- **Repository rules for developers and AI agents:** [AGENTS.md](AGENTS.md)
-- **Contribution workflow and PR checklist:** [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Source tree, file ownership and cleanup policy:** [Repository Structure](docs/REPOSITORY_STRUCTURE.md)
-- **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- **Current findings and app tree:** [docs/MASTER_AUDIT_AND_APP_TREE.md](docs/MASTER_AUDIT_AND_APP_TREE.md)
-- **Acceptance and verification standard:** [docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md](docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md)
-- **Current engineering handoff:** [docs/SESSION_HANDOFF.md](docs/SESSION_HANDOFF.md)
-- **Product direction:** [docs/PRODUCT_STRATEGY.md](docs/PRODUCT_STRATEGY.md)
+- [Repository instructions](AGENTS.md)
+- [Contributing](CONTRIBUTING.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Product strategy](docs/PRODUCT_STRATEGY.md)
+- [Master gap register](docs/MASTER_AUDIT_AND_APP_TREE.md)
+- [Acceptance and remediation standard](docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md)
+- [Repository structure](docs/REPOSITORY_STRUCTURE.md)
+- [Current handoff](docs/SESSION_HANDOFF.md)
 
 ## Repository layout
 
-- `android/` — Kotlin + Jetpack Compose Android client.
+- `android/` — standalone Android Gradle project (Kotlin + Jetpack Compose).
 - `backend/` — FastAPI mission-queue prototype.
-- `.github/workflows/` — Android and backend CI.
-- `docs/` — architecture, product decisions, audits, acceptance criteria and handoff records.
+- `.github/workflows/` — independent Android and backend CI.
+- `docs/` — architecture, product decisions, audits, acceptance criteria, and handoff.
 
-See [Repository Structure](docs/REPOSITORY_STRUCTURE.md) for the audited source tree, module responsibilities, file placement rules, and safe deletion policy.
+## Android prerequisites
 
-## Current Android local workflows
+- JDK 17.
+- Android SDK Platform 37.2.
+- Android SDK Build Tools 36.0.0.
+- Android SDK licenses accepted.
 
-- **Home:** device-local task capture, completion and deletion.
-- **AI Hub:** locally saved preferred provider; no provider is connected.
-- **R&D:** local mission planning only; no BOT executes missions.
-- **Knowledge:** device-local notes; no cloud indexing or RAG.
-- **Settings:** local storage/privacy information and JSON export; import/restore is not implemented.
+The Android project uses Android Gradle Plugin 9.5.3 and Gradle 9.6.0. AGP 9.5 has built-in Kotlin support; the Compose compiler plugin is pinned to 2.2.10.
 
-The local workspace uses versioned SQLite and preserves the existing `cgpt_home.db` Home-task table during the v1→v2 additive migration. See [Android Local Workflows](docs/ANDROID_LOCAL_WORKFLOWS.md).
+## Android build and tests
+
+The Gradle Wrapper is being bootstrapped from the official Gradle 9.6.0 distribution in GitHub Actions. Until the generated wrapper artifact has been reviewed and committed under `android/gradle/wrapper/`, use the Android CI workflow as the authoritative build.
+
+After the wrapper is checked in:
+
+```bash
+cd android
+./gradlew --version
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+./gradlew :app:connectedDebugAndroidTest
+```
+
+The debug APK is generated at:
+
+```
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+CI publishes the APK and a separate `cgpt-lite-gradle-wrapper` artifact when GitHub artifact storage is available. APK upload is best-effort and does not invalidate a successful build/test run.
+
+### Termux
+
+Termux is supported for Git operations, Kotlin/JVM console experiments, and source editing. The Android APK build still requires the Android SDK and is currently validated by GitHub Actions or a desktop Android SDK environment.
+
+Install the Kotlin CLI compiler and configure the ARM64 Jansi workaround by running this script inside Termux from the repository root:
+
+```bash
+bash scripts/termux-kotlin-setup.sh
+```
+
+The script installs the Termux `kotlin` and `libjansi` packages, keeps the existing Java 17 runtime if present, adds a `kotlinc` shell function to the active shell profile, and compiles/runs a small Kotlin smoke test. Restart Termux or run `source ~/.bashrc` (or `source ~/.zshrc`) afterwards.
+
+**Note:** Termux's Kotlin/Jansi ARM64 issue is documented by the Termux package maintainers; the workaround points Jansi at Termux's native `$PREFIX/lib/jansi` library. If package installation fails, check `pkg search kotlin` and use a current official Termux build. Do not install Debian/Ubuntu packages inside Termux.
+
+This installs the Kotlin/JVM command-line compiler for source experiments. It does not install the Android SDK, Android Studio, or a device emulator. Android Compose APK builds remain CI/desktop builds.
 
 ## Backend quick start
 
@@ -45,7 +79,7 @@ export CGPT_LITE_API_TOKEN='replace-with-a-long-random-secret'
 uvicorn cgpt_api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Run tests from `backend/`:
+Run backend tests from `backend/`:
 
 ```bash
 PYTHONPATH=. pytest -q
@@ -53,25 +87,18 @@ PYTHONPATH=. pytest -q
 
 **Security warning:** the backend is a prototype using a shared bearer token without user identity or tenant isolation. Do not expose it as a public multi-user service.
 
-## Android build and CI
+## Actual local application capabilities
 
-- Android CI: `.github/workflows/android-ci.yml`
-- Backend CI: `.github/workflows/backend-ci.yml`
-- Android CI currently installs Gradle directly. The checked-in Gradle Wrapper is absent; do not assume `./gradlew` works until the authentic wrapper files are added and verified.
-- Check CI for the exact commit being reviewed. An older green run does not verify a newer commit.
-- Emulator CI is not a substitute for physical-device QA.
+- **Home:** local task capture, completion, and deletion.
+- **AI Hub:** locally saved preferred-provider choice; no provider is connected.
+- **R&D:** local research plans with `PLANNED` status; no BOT executes them.
+- **Knowledge:** local notes; no RAG or cloud indexing.
+- **Settings:** local theme choice, privacy/storage information, and JSON export. Import/restore is not implemented yet.
 
-## Development and change policy
+The local workspace uses versioned SQLite and preserves the existing `cgpt_home.db` Home-task table during the v1→v2 additive migration.
 
-1. Read [AGENTS.md](AGENTS.md) before making broad changes.
-2. Record each finding with evidence and root cause before fixing it.
-3. Preserve existing data, IDs, relationships and behavior.
-4. Add and run relevant tests; distinguish NOT RUN from PASS.
-5. Record device and recovery evidence where applicable.
-6. Keep changes on the working branch and PR until explicitly approved.
+## Verification policy
 
-PR #1 remains Draft/Open and targets `main`. Do not merge, release, or deploy production without explicit approval.
+A screen, endpoint, mock, queued mission, test file, or CI workflow is not proof of a working feature. Features progress through design, implementation, integration, automated tests, real-device tests, recovery tests, and evidence-backed verification.
 
-## Current product boundary
-
-This is not yet a production-ready AI agent. Live AI chat/provider adapters, secure credential management, cloud sync, import/restore, model routing, BOT runtime, RAG/document ingestion, user/tenant authentication, and production operations remain future work. The five-tab structure and planned features must not be presented as implemented until their acceptance criteria are verified.
+PR #1 remains Draft/Open and targets `main`. Keep `main` unchanged until explicitly approved. Do not publish releases or deploy the prototype backend as a multi-user service.
