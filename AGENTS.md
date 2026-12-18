@@ -16,7 +16,7 @@ Truthfulness, evidence, user control, data integrity, security, and recoverabili
 - AI Hub currently stores a local preferred-provider choice; it does not connect a provider.
 - R&D currently stores local plans with `PLANNED` status; it does not run BOTs.
 - Knowledge currently stores local notes; it does not provide RAG or cloud indexing.
-- Settings currently supports local information and JSON export; import/restore is not implemented.
+- Settings supports local theme choice, storage/privacy information, JSON export, and validated local import/restore. Import preview, merge, explicitly confirmed replace, private safety snapshot, and transactional DB restore are implemented; tests are pending execution.
 - Do not describe mocks, plans, UI controls, or queued records as live execution.
 
 Read `docs/REPOSITORY_STRUCTURE.md`, `docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md`, and `docs/MASTER_AUDIT_AND_APP_TREE.md` before broad architectural changes.
