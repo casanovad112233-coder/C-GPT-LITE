@@ -56,23 +56,17 @@ CI publishes the APK and a separate `cgpt-lite-gradle-wrapper` artifact when Git
 
 Termux is supported for Git operations, Kotlin/JVM console experiments, and source editing. The Android APK build still requires the Android SDK and is currently validated by GitHub Actions or a desktop Android SDK environment.
 
-Install the Kotlin CLI compiler in Termux with:
+Install the Kotlin CLI compiler and configure the ARM64 Jansi workaround by running this script inside Termux from the repository root:
 
 ```bash
-pkg update
-pkg upgrade -y
-pkg install -y openjdk-17 kotlin libjansi
-kotlinc -version
-java -version
+bash scripts/termux-kotlin-setup.sh
 ```
 
-On some ARM64 Termux/JDK combinations, Jansi may try to load a glibc native library. The Termux workaround is to install `libjansi` and invoke the compiler with:
+The script installs the Termux `kotlin` and `libjansi` packages, keeps the existing Java 17 runtime if present, adds a `kotlinc` shell function to the active shell profile, and compiles/runs a small Kotlin smoke test. Restart Termux or run `source ~/.bashrc` (or `source ~/.zshrc`) afterwards.
 
-```bash
-kotlinc -J-Dlibrary.jansi.path="$PREFIX/lib/jansi" -version
-```
+**Note:** Termux's Kotlin/Jansi ARM64 issue is documented by the Termux package maintainers; the workaround points Jansi at Termux's native `$PREFIX/lib/jansi` library. If package installation fails, check `pkg search kotlin` and use a current official Termux build. Do not install Debian/Ubuntu packages inside Termux.
 
-Do not use Debian/Ubuntu packages inside Termux. Check the package availability with `pkg search kotlin` and `pkg show kotlin`.
+This installs the Kotlin/JVM command-line compiler for source experiments. It does not install the Android SDK, Android Studio, or a device emulator. Android Compose APK builds remain CI/desktop builds.
 
 ## Backend quick start
 
