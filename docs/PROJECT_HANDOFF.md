@@ -1,0 +1,346 @@
+# C~GPT-LITE — Authoritative Project Handoff
+
+**Record type:** Canonical engineering handoff and continuation contract  
+**Last reconciled:** 2026-12-19 (Asia/Dhaka)  
+**Repository:** `casanovad112233-coder/C-GPT-LITE` (private)  
+**Handoff branch:** `docs/authoritative-project-handoff`  
+**Source code baseline inspected:** `fix/p0-completion` @ `58ab7cf26fee99d3cb08c15e16f48599856f1057`  
+**Current PR for source baseline:** [PR #4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4), open, not draft, base `main`  
+**Default branch:** `main`; no merge or release authorized by this handoff.
+
+> This file is the canonical continuation record for future engineering sessions. It is evidence-based and intentionally separates implemented source from executed tests and verified behavior. Update this document whenever branch state, architecture, acceptance, test evidence, blockers, or decisions materially change.
+
+---
+
+## 1. Mission and product intent
+
+C~GPT-LITE is a **local-first Android AI workbench** built around:
+
+**Reason → Execute → Audit**
+
+The intended user workflow is:
+
+**Ask → Choose → Work → Verify → Keep → Act**
+
+The app preserves exactly five top-level destinations:
+
+1. **Home** — the user's daily workspace and eventual conversation/task entry point.
+2. **AI Hub** — provider/model connection, selection, routing, comparison, usage and cost controls.
+3. **R&D** — the department for all eight planned BOTs, research missions, approvals and execution oversight.
+4. **Knowledge** — user-governed notes, documents, source provenance, retrieval and citations.
+5. **Settings** — preferences, privacy, storage, backup/recovery and account/service controls when implemented.
+
+Product requirements: truthfulness, source provenance, user control, data integrity, security, cost transparency, auditability and recoverability. Do not silently reinterpret the product or add a sixth top-level BOT destination.
+
+The available repository material confirms that R&D is the home for all eight BOTs, but does **not** specify the eight BOT names, exact specializations, protocol or authority. Do not invent them. BOT-created-BOT authority remains undecided and disabled.
+
+## 2. Operating rules for all future work
+
+### GitHub-only execution
+
+The user explicitly requested that project work be performed through GitHub only. Therefore:
+
+- Use the connected GitHub integration to inspect files, branches, commits, issues, pull requests and Actions.
+- Make authorized source/documentation changes directly on dedicated GitHub branches.
+- Use pull requests for reviewable changes; keep changes small and scoped.
+- Use GitHub Actions as the build/test execution environment whenever possible.
+- Read back every changed file and verify resulting commit SHA, branch head, PR state and CI run.
+- Do not ask the user to run Termux, local Git, Gradle, Python, or shell commands as the default workflow.
+- Do not claim access to a phone, emulator, Android SDK, local filesystem or private runtime unless an available tool actually provides it.
+- If GitHub Actions cannot execute a required device test, record that gate as BLOCKED/NOT RUN and provide the exact missing evidence. Do not substitute source inspection for a runtime test.
+
+### Safety and change control
+
+- Preserve existing user data, identifiers, schemas, API behavior and unrelated work.
+- Inspect before editing. Record finding ID, evidence, root cause, scope, acceptance criteria and rollback plan.
+- Do not delete or overwrite data, rewrite history, force-push, merge to `main`, publish a release, deploy production, change secrets/permissions, or incur material charges without explicit approval.
+- Never commit secrets, tokens, private keys, signing material, personal data, local databases or generated build outputs.
+- Keep provider credentials off Android client source and APK constants; future privileged AI calls should be mediated by a properly secured service or a deliberately selected local model.
+- Treat retrieved documents, model output, user content and tool responses as untrusted input. Authorization must be deterministic application logic, not prompt instructions.
+- No BOT/agent may bypass allowlists, permissions, approval gates, budgets, audit or cancellation.
+- Never represent a UI control, mock, plan, queued mission or placeholder adapter as live execution.
+
+### Evidence vocabulary
+
+- **VERIFIED** — directly confirmed by a successful tool result, build, test or authoritative record.
+- **PARTIALLY VERIFIED** — some checks passed; remaining checks are listed.
+- **IMPLEMENTED / NOT TESTED** — source exists; runtime behavior is not yet evidenced.
+- **NOT RUN** — test/build was not executed.
+- **FAILED** — an attempted operation/check failed; include evidence and scope.
+- **BLOCKED** — a named permission, service, runner, device, dependency or tool prevents execution.
+- **UNKNOWN** — evidence does not establish the cause or state.
+- **ASSUMPTION / INFERENCE** — reasoned but not directly verified.
+
+A successful workflow file is not proof that its job ran. A test source file is not a passing test. A successful APK compilation is not real-device verification.
+
+## 3. Repository and branch state at handoff
+
+### Repository
+
+- Private GitHub repository: `casanovad112233-coder/C-GPT-LITE`.
+- Default branch: `main`.
+- Source baseline branch: `fix/p0-completion`.
+- Source baseline commit: `58ab7cf26fee99d3cb08c15e16f48599856f1057`.
+- Commit subject: `perf(settings): validate backup preview off the main thread`.
+- The branch is based on the richer `audit/fix` implementation line, not the older bootstrap branch.
+- `main` was reported unchanged in the source handoff; verify its head before any future branch operation.
+
+### Open pull requests observed
+
+| PR | Head | Base | State | Draft | Purpose |
+|---|---|---|---|---|---|
+| [#4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4) | `fix/p0-completion` @ `58ab7cf` | `main` | Open | No | P0 remediation and backup preview performance |
+| [#1](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1) | `audit/fix` @ `9d993c1` | `main` | Open | Yes | Earlier broad Android/app implementation and audit |
+
+Do not merge either PR or change the base branch without explicit user approval. This handoff is being prepared on its own documentation branch so the current source PR is not silently rewritten.
+
+### Other local-only history (not remotely verified now)
+
+Earlier user-provided Termux diagnostics reported a clean working tree on `fix/p0-completion`, a preserved stash named `PRESERVE: Termux Gradle bootstrap` on `fix/android-build-bootstrap`, Java 17 and no installed Android SDK/adb/sdkmanager. These are historical user-reported facts, not current GitHub state. Do not apply or drop the stash, and do not require local work under the GitHub-only operating rule.
+
+## 4. Architecture and technology baseline
+
+### Android
+
+- Standalone Android Gradle project root: `android/`.
+- Application module: `:app`.
+- Language/UI: Kotlin + Jetpack Compose.
+- App ID / namespace: `com.cgptlite.app`.
+- Minimum SDK: 26.
+- Target SDK: 37.
+- Compile SDK: Android API 37.2.
+- Build Tools: 36.0.0.
+- Java/JVM target: 17.
+- Android Gradle Plugin: 9.5.3.
+- Gradle distribution intended by CI: 9.6.0.
+- Compose compiler plugin: 2.2.10.
+- Local data: Android SQLiteOpenHelper database `cgpt_home.db`, schema v2.
+- Existing v1 `home_tasks` table is retained; v2 adds `research_missions` and `knowledge_notes`.
+- Workspace persistence is behind `WorkspaceRepository` / `LocalWorkspaceRepository`; ViewModels expose StateFlow and database work is intended for IO dispatchers.
+- Provider preference is stored locally; it is not a provider connection or credential.
+
+### Backend
+
+- Python FastAPI prototype in `backend/cgpt_api/`.
+- SQLite mission queue.
+- Tests in `backend/tests/`.
+- API version: `0.1.0`.
+- Current authentication: one process-wide `CGPT_LITE_API_TOKEN` bearer token.
+- Mission data is shared; there is no user identity, per-user ownership or tenant isolation.
+- Provider endpoints explicitly return `adapter_pending`.
+- Mission records can be queued/listed; no worker or BOT executor is implemented.
+- **Security boundary:** do not expose this backend as a public multi-user service.
+
+### Main repository paths
+
+- `android/app/src/main/java/com/cgptlite/app/` — Android source.
+- `android/app/src/test/` — JVM tests.
+- `android/app/src/androidTest/` — Android instrumentation tests.
+- `backend/cgpt_api/` — API prototype.
+- `backend/tests/` — API tests.
+- `.github/workflows/android.yml` — Android CI.
+- `.github/workflows/backend-ci.yml` — backend CI.
+- `docs/` — architecture, product, audit, acceptance and workflow documentation.
+- `AGENTS.md` — repository-level engineering instructions.
+
+## 5. Feature inventory — honest implementation boundary
+
+| Area | Source-level state | Verification state / limitation |
+|---|---|---|
+| Home | Local task create/list/complete/delete | Android build and current-head tests not confirmed |
+| AI Hub | Local preferred-provider selection; provider directory | No live adapters, credentials, model routing or comparison |
+| R&D | Local research mission plans, status `PLANNED` | No BOT runtime, scheduler, worker, approval or execution |
+| Knowledge | Local notes | No document ingestion, RAG, cloud indexing or knowledge graph |
+| Settings | Theme preference, storage/privacy information, JSON export and validated import/restore flow | Backup merge/replace and safety-snapshot test sources exist; execution is pending |
+| SQLite | v1→v2 additive schema migration | Migration test source exists; current-head execution not confirmed |
+| Backend | Health, provider placeholder endpoint, authenticated mission create/list with bounded pagination | Shared token/no tenancy; no remote Android integration or executor |
+| CI | Android and backend workflows exist | Recent exact-head Actions jobs failed before executing any steps; no current successful build/test evidence |
+
+### Implemented remediation records in source
+
+- **F-051:** malformed Settings navigation source was corrected; Kotlin compile and navigation test still need successful execution.
+- **F-052:** backend auth now compares UTF-8 bytes to avoid a non-ASCII credential causing a TypeError; regression test source exists; backend CI execution on the current remediation head remains unverified.
+- **F-053 / F-040:** local JSON backup import/restore implementation includes version/format validation, 5 MiB limit, collection limits, duplicate-ID rejection, preview, merge with collision skips, explicitly confirmed replace, app-private safety snapshot and transactional SQLite writes. Test sources exist; emulator/device and recovery verification remain pending.
+- **F-017:** Android CI bootstraps a Gradle 9.6.0 wrapper using an official distribution SHA-256 pin and attempts to upload wrapper files. The wrapper is not checked into the source tree at the inspected head.
+
+## 6. Current CI failure — exact evidence
+
+Inspected the GitHub Actions jobs for commit `58ab7cf26fee99d3cb08c15e16f48599856f1057`:
+
+- Android CI run: [50379542179](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50379542179).
+- Backend CI run: [50379542321](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50379542321).
+- Both jobs completed with conclusion `failure` within seconds.
+- Both job records reported an empty `steps` array, `runner_id: 0`, and an empty `runner_name`.
+- The failure therefore occurred before any configured workflow step is evidenced as having run.
+- **Root cause: UNKNOWN.** The job metadata is consistent with runner provisioning/assignment or a GitHub Actions service/repository-side problem, but does not prove which one.
+- Do not change Kotlin, Gradle, Python or app code as a speculative fix for this runner-level symptom.
+- Next diagnostic: inspect the exact check-run annotations/details and repository Actions settings/availability; then rerun a harmless workflow only when the cause is understood and the action is authorized.
+
+The Android workflow currently specifies JDK 17, Gradle 9.6.0, Android SDK setup, SDK packages, wrapper bootstrap, APK/JVM tests and API 35 emulator instrumentation. The backend workflow specifies Python 3.12, dependency installation/check, compileall and pytest. Workflow definitions are configuration, not execution evidence.
+
+## 7. Audit and acceptance register
+
+The repository's master audit document is `docs/MASTER_AUDIT_AND_APP_TREE.md`. It records findings F-001 through F-053. Use its finding IDs as stable references; do not renumber them.
+
+Important gaps:
+
+### P0 — trustworthy foundation
+
+- Real AI chat/provider integration, streaming, cancellation, retry and durable conversations are missing.
+- Eight-BOT execution, Truth Core, independent verification and safe recovery are missing.
+- Backend identity, user ownership and tenant isolation are missing.
+- Rate limits, budgets, retention/deletion and audit controls are missing.
+- Android-to-backend integration is missing.
+- Current-head build/test evidence and real-device QA are missing.
+- Authentic Gradle wrapper is not checked into the inspected source tree.
+- Network permission/policy must be designed only when actual Android networking is introduced.
+
+### P1 — complete core workflows
+
+- Model selector/router and comparison.
+- Citation/provenance UI and project-scoped context.
+- User-governed durable memory.
+- PDF/text/CSV ingestion and source-linked retrieval.
+- Voice/image/camera input.
+- Onboarding and provider connection journey.
+- Usage/cost/budget transparency.
+- Account/session lifecycle.
+- Execution approvals, audit history, scheduling, pause/resume and notification workflows.
+- Bengali/English localization and accessibility.
+- ViewModel failure/retry, process restart and migration/recovery coverage.
+
+### P2 — advanced capability
+
+- RAG quality and retrieval evaluation, knowledge graph.
+- Curated learning/skill pipeline and any fine-tuning pipeline.
+- BOT-to-BOT collaboration and supervisor protocol.
+- Local model runtime with device capability checks.
+- Browser/external tools behind allowlists, approvals, audit and revocation.
+- Team workspaces/RBAC only after single-user isolation is secure.
+- Telemetry only with privacy controls and no prompt/secret leakage.
+
+### P3 — release readiness
+
+Accessibility, localization, low-bandwidth/offline behavior, battery/memory/performance, crash/ANR, device matrix, signing, reproducible builds, SBOM/dependency review, secret scanning, vulnerability checks, backup/restore drill, rollback and release notes.
+
+## 8. Required feature lifecycle and evidence record
+
+Every feature must progress through:
+
+`DESIGNED → IMPLEMENTED → INTEGRATED → AUTOMATED_TESTED → DEVICE_TESTED → RECOVERY_TESTED → VERIFIED`
+
+Do not skip a state. A failed or unrun gate blocks the next state.
+
+For each feature, record:
+
+- Stable finding/feature ID and user problem.
+- User-visible behavior and explicit non-goals.
+- Design, inputs/outputs, data ownership and acceptance criteria.
+- Changed files and commit SHA.
+- API/schema/provider versions and dependencies.
+- Test names, exact command, CI run URL and actual outcome.
+- Device/emulator model, Android version, test journey and result.
+- Recovery, offline, timeout, cancellation, retry, process-death and rollback outcomes as applicable.
+- Security/privacy/cost review.
+- Known limitations, unresolved defects and rollback path.
+- Final state and evidence.
+
+## 9. Next work sequence — GitHub-only
+
+### Gate 0 — reconcile repository records
+
+1. Land this handoff through a reviewable documentation PR.
+2. Update `README.md`, `docs/SESSION_HANDOFF.md`, `docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md` and `docs/ANDROID_LOCAL_WORKFLOWS.md` to reference one consistent current status.
+3. Resolve the backup-restore contradiction: source and detailed workflow docs show implementation exists; tests remain unexecuted. Do not say restore is absent.
+4. Align the audit count: findings are F-001 through F-053, not an inconsistent 51/53 count.
+5. Date all status claims and preserve historical baselines as historical, not current truth.
+
+### Gate 1 — unblock GitHub Actions
+
+1. Inspect check-run output/annotations for the failed exact-head runs.
+2. Inspect repository Actions enablement/permissions and GitHub runner availability where authorized.
+3. Confirm whether a GitHub-hosted runner can be provisioned before changing build configuration.
+4. Rerun Android and backend workflows on the latest source branch head.
+5. If GitHub-hosted runners remain unavailable, record the blocker and avoid claiming a build/test pass.
+
+### Gate 2 — Android build reproducibility
+
+1. Obtain the wrapper artifact only from a successful, checksum-verified CI run or generate it from the pinned official Gradle distribution in a functioning GitHub runner.
+2. Review wrapper scripts, JAR and properties; do not fabricate or hand-author binaries.
+3. Add the authentic wrapper under `android/gradle/wrapper/` and `android/gradlew*` on a review branch.
+4. Build from a clean GitHub checkout; run `:app:assembleDebug` and `:app:testDebugUnitTest`.
+5. Run API 35 emulator instrumentation tests, including backup restore, migration, theme and navigation tests.
+6. Publish APK/artifacts only if artifact storage permits; report build and upload outcomes separately.
+
+### Gate 3 — P0 product/data correctness
+
+1. Execute backend pytest and compile checks on current head.
+2. Add and run Android ViewModel error/retry and database reopen/process-restart tests.
+3. Run backup merge/replace, collision, invalid input, safety snapshot and rollback tests.
+4. Confirm all five tabs retain existing behavior and original local record IDs/schema meaning.
+5. Do not claim physical-device verification from emulator tests.
+
+### Gate 4 — first real AI conversation
+
+Before adding broad provider/BOT features, design and implement one real end-to-end conversation:
+
+- provider adapter contract and one initial provider;
+- secure BYOK or hosted credential strategy;
+- durable threads/messages/drafts;
+- streaming, cancellation, timeout, bounded retries and clear provider errors;
+- actual usage/cost reporting and configurable budget limits;
+- Truth Core metadata: verified facts, assumptions, inferences, unknowns and source citations;
+- prompt-injection-resistant tool boundary, deterministic authorization and audit;
+- tests for success, invalid credential, rate limit, timeout, cancellation, partial stream, process restart and deletion.
+
+Keep secrets out of APK/source/logs. Do not activate remote tool execution or BOTs until backend identity/tenant boundaries and approval/audit gates are verified.
+
+### Gate 5 — BOT, Knowledge and release expansion
+
+Proceed only after the P0 foundation and first AI journey are verified. Define each BOT's role and authority with the user; implement least privilege, tool allowlists, budget, timeouts, approvals, audit and rollback. Add Knowledge ingestion/RAG with provenance and access filtering. Complete release security/device/performance/privacy gates before a production release.
+
+## 10. Documentation precedence and known reconciliation work
+
+When documents disagree, use this order until they are reconciled:
+
+1. Latest verified source tree and exact commit.
+2. Latest successful test/build evidence for that exact commit.
+3. `AGENTS.md` repository constraints.
+4. This authoritative handoff.
+5. Detailed feature docs and audit register.
+6. README summaries and older handoffs.
+
+Known inconsistencies at the inspected baseline:
+
+- README says import/restore is not implemented, but `AGENTS.md`, `docs/SESSION_HANDOFF.md`, `docs/MASTER_AUDIT_AND_APP_TREE.md` and `docs/ANDROID_LOCAL_WORKFLOWS.md` describe implemented import/restore code with tests pending.
+- Some historical docs say 51 findings while the master register has F-001…F-053.
+- Older PR #1 and architecture/audit snapshots describe earlier feature state. Preserve them as history but do not copy their older status into current reports.
+- Current source baseline PR #4 is open and not draft; PR #1 is open and draft. Do not describe both as Draft.
+- CI run failures are pre-step failures; root cause remains UNKNOWN.
+
+## 11. Current completion statement
+
+**PARTIALLY VERIFIED:** source structure, branch head, product intent, feature boundaries, workflow files and CI job metadata were inspected through GitHub.
+
+**NOT VERIFIED:** successful Android build, JVM tests on the current head, emulator instrumentation tests, current-head backend pytest, physical-device behavior, real AI provider connectivity, BOT execution, RAG, tenant isolation, production readiness or release.
+
+**BLOCKER:** GitHub Actions jobs for the inspected source head failed before any workflow steps ran; root cause is UNKNOWN.
+
+**No merge, release, production deployment or destructive change has been performed as part of this handoff preparation.**
+
+---
+
+## 12. Continuation checklist
+
+- [ ] Re-fetch repository and branch heads before every write.
+- [ ] Read `AGENTS.md` and this handoff before broad changes.
+- [ ] Work on a dedicated GitHub branch.
+- [ ] Inspect existing files and tests before edits.
+- [ ] Record finding ID, root cause and acceptance criteria.
+- [ ] Make the smallest safe change.
+- [ ] Add tests that assert behavior and failure paths.
+- [ ] Run checks in GitHub Actions and inspect actual results.
+- [ ] Read back changed files and inspect the diff.
+- [ ] Update audit, README and handoff in the same change.
+- [ ] Verify commit SHA, PR head and CI run association.
+- [ ] Keep `main` unchanged unless the user explicitly approves merge.
