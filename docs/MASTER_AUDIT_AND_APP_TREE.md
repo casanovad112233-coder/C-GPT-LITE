@@ -77,9 +77,9 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 | F-012 | VERIFIED GAP | No retention, export and deletion controls for backend data | Users cannot govern stored mission data | Documented retention; authenticated export/delete; deletion verification and audit |
 | F-013 | VERIFIED GAP | No Android secure credential flow; Settings field is session-only | Provider/backend credentials cannot be safely managed | Secrets never enter logs/source/plain preferences; storage threat model and encryption tests pass |
 | F-014 | VERIFIED GAP | No real Android-to-backend integration | Backend queue and Android UI are disconnected | Authenticated API contract integration test creates, lists, cancels/updates supported mission states |
-| F-015 | PARTIAL — UI TESTS ADDED; EMULATOR CI PENDING | Four input-validation unit tests and Compose UI tests for navigation, Home capture, R&D mission creation and Knowledge note creation are now in source. | Tests may still expose lifecycle, persistence or semantics issues | Android CI must execute unit and emulator UI tests; add DB migration/restart and ViewModel failure tests |
+| F-015 | PARTIAL — UNIT/COMPOSE/DB/THEME TEST SOURCES PRESENT; CI PENDING | Four input-validation unit tests, Compose workflow tests, database migration/export tests, and new theme persistence/fallback tests are present in source. | Coverage exists but has not been verified on this remediation head. | Android CI must execute JVM and emulator tests; add ViewModel failure/retry, DB restart, and recovery tests |
 | F-016 | VERIFIED GAP | Android CI artifact upload failed due GitHub storage quota | Reviewers cannot download that run's APK | Artifact path works after quota is available, or a verified alternate distribution path is documented; build and upload outcomes reported separately |
-| F-017 | VERIFIED GAP | Gradle Wrapper absent | Local builds are not reproducible by a standard wrapper command | Checked-in wrapper scripts/JAR/properties, pinned distribution and clean-machine build pass |
+| F-017 | PARTIAL — CI WRAPPER BOOTSTRAP ADDED; CHECKED-IN WRAPPER PENDING | Android CI now generates the authentic Gradle 9.6.0 wrapper from the pinned official distribution checksum and uploads wrapper files as an artifact. | Standard local `android/gradlew` is not available until artifact review and commit. | Review wrapper scripts/JAR/properties, commit them under `android/`, then prove a clean checkout build |
 | F-018 | VERIFIED GAP | No real device/emulator visual or functional QA evidence | Layout, navigation, keyboard, scrolling and lifecycle issues remain unknown | Evidence from at least one supported phone emulator/device; screenshots plus test checklist |
 | F-019 | VERIFIED GAP | No explicit network permission in Android manifest | Remote networking cannot work as currently configured | Permission and secure network policy added only with actual network feature; cleartext traffic disabled by default |
 | F-020 | NEEDS TEST | Production deployment boundary and backend exposure controls | Prototype could be exposed prematurely | Confirm no public deployment; threat model, TLS, auth, tenant isolation and ops gates pass before exposure |
@@ -123,6 +123,7 @@ Each item has an observable acceptance condition. Do not mark DONE until the con
 | F-048 | VERIFIED GAP | Browser/external tool integrations | Allowlisted connectors, preview, approval, audit and revocation |
 | F-049 | VERIFIED GAP | Team workspaces/RBAC/organization billing | Build only after single-user tenant isolation and security are proven |
 | F-050 | NEEDS TEST | Analytics/telemetry and crash reporting privacy | Opt-in/minimized telemetry, no prompt/secret leakage, retention controls |
+| F-051 | FIX IMPLEMENTED — BUILD PENDING | `AppNavigation.kt` contained literal `\\n` sequences in the Settings branch rather than line breaks, making the Kotlin source malformed. | App build cannot compile this navigation file. | Kotlin compilation and the five-destination navigation test pass on the remediation branch |
 
 ---
 
@@ -405,3 +406,26 @@ A feature can be marked **DONE** only when all are true:
 - **H-006 — Compose interaction tests:** added emulator tests for all five destinations, Home task capture/completion, R&D mission creation, Knowledge note creation and provider preference persistence. Added v1→v2 SQLite migration and JSON export instrumentation tests. Android CI now includes an emulator step for `connectedDebugAndroidTest`; both workflows use per-branch concurrency to cancel stale validation runs.
 - **Verification status at authoring:** GitHub Actions has not yet reported the new Android build + unit + emulator test chain. Source changes are committed to `audit/fix`; do not mark H-002–H-006 fully verified until CI passes and a real device/emulator review is completed.
 - **Known gaps:** no AI chat/provider adapter, no BOT executor, no cloud sync or import/restore, no Room/DataStore adoption, no Gradle Wrapper, and no real device visual QA. SQLite is intentionally used for this incremental migration because the app already stores user tasks in that database; introducing Room now would add a second schema migration risk before the current data has migration tests.
+
+
+## 12. Implementation log — 2026-12-19 P0 remediation branch
+
+### F-051 — malformed Settings navigation source
+
+- **Evidence:** `android/app/src/main/java/com/cgptlite/app/AppNavigation.kt` line 79 contained literal backslash-n sequences in Kotlin source. Direct read from the `audit/fix` branch confirmed the malformed line.
+- **Root cause:** source was written with escaped newline text rather than actual newlines in the Settings branch.
+- **Fix:** replaced that branch with normal Kotlin syntax while preserving the selected-theme state, persistence call, error message, and Settings screen parameters.
+- **Regression coverage:** added `ThemePreferenceStoreTest` for persisted theme read-back and fallback to `SYSTEM` on an unknown stored value.
+- **Verification:** source update and test-file commit are confirmed on `fix/p0-completion`; Android compilation and emulator tests are NOT RUN yet.
+
+### F-017 — standalone Android Gradle project and wrapper bootstrap
+
+- **Fix:** moved Gradle settings, plugin declarations, and Gradle properties to `android/`; the Android app module is now `:app`. Removed obsolete root Android Gradle files.
+- **CI:** Android workflow runs from `android/`, pins Gradle 9.6.0 and a SHA-256 distribution checksum, generates a wrapper if absent, builds the APK, runs JVM tests and API 35 emulator tests, and attempts to publish the authentic wrapper as an artifact.
+- **Verification:** workflow source has been committed and read-back is pending. Wrapper binary is not yet checked into the repository; CI result and artifact are pending.
+
+### Branching / preservation
+
+- Created `fix/p0-completion` from `audit/fix` so the 99-commit application implementation remains the base.
+- `main`, `audit/fix`, PR #1 and PR #2 have not been merged or force-pushed.
+- `fix/android-build-bootstrap` is retained as a separate earlier branch; it is not the base for this remediation.
