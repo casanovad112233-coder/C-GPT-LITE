@@ -1,126 +1,93 @@
-# C~GPT-LITE — Engineering handoff
+# C~GPT-LITE — Current Engineering Handoff
 
-**Handoff updated:** 2026-12-18  
+**Updated:** 2026-12-18  
 **Repository:** `casanovad112233-coder/C-GPT-LITE`  
 **Working branch:** `audit/fix`  
-**Draft PR:** https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1  
-**Last inspected branch head before this handoff file:** `19eabe899e6803d45dcaa6841a3f2a9810d721fc`
+**Draft PR:** [#1](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1) — targets `main`; not merged.  
+**Current branch head at handoff preparation:** `592cf3d2969671986c894470ecdf29dfa6ddb06c` (subsequent documentation commits may advance it; always re-fetch PR head before editing).
 
-## Goal and working rules
+## Goal and non-negotiable rules
 
-Build C~GPT-LITE as a dependable local-first Android AI workbench. Preserve five tabs: Home, AI Hub, R&D, Knowledge, Settings. Keep truth, evidence, permissions, data integrity and auditability in the core architecture. Do not claim unimplemented features are live. Do not merge to `main` or deploy without explicit approval.
+Build a dependable local-first Android AI workbench around **Reason → Execute → Audit**. Preserve five tabs: Home, AI Hub, R&D, Knowledge, Settings.
 
-Work method: inspect → reproduce → root-cause fix → tests → verify → document. Never delete user data silently.
+Truth, evidence, permissions, data integrity, maintainability and recovery are core requirements. Every fix needs a finding, evidence, root cause, acceptance criteria, tests and an honest status. Never claim an unimplemented feature, unrun test, unavailable device check, or unverified deployment as complete.
 
-## Current implementation state
+Do not merge to `main`, force-push, deploy production, spend money, or perform destructive data changes without explicit approval.
 
-### App architecture
+## Repository organization
 
-- `MainActivity.kt`: lifecycle host only.
+- `AGENTS.md` — repository-wide instructions for developers and AI agents.
+- `docs/REPOSITORY_STRUCTURE.md` — audited app tree, module ownership, file placement, keep/delete rules and build entry points.
+- `README.md` — project entry point and quick links.
+- `android/` — Android Kotlin/Compose client.
+- `backend/` — FastAPI prototype.
+- `.github/workflows/` — Android and backend CI.
+- `docs/` — architecture, product strategy, acceptance standard, audit register, feature specs and handoff.
+
+## Audited Android source map
+
+- `MainActivity.kt`: lifecycle host.
 - `AppNavigation.kt`: five-tab navigation and ViewModel wiring.
-- `home/HomeScreen.kt`: local task UI.
-- `workspace/WorkspaceScreens.kt`: local R&D mission planner and Knowledge notes.
-- `settings/ControlScreens.kt`: provider preference and Settings/export UI.
-- `home/HomeViewModel.kt`, `workspace/WorkspaceViewModel.kt`: StateFlow UI state and operations.
-- `data/WorkspaceRepository.kt`: repository boundary; SQLite I/O on `Dispatchers.IO`.
+- `CgptLiteTheme.kt`: current fixed Material 3 dark color scheme.
+- `home/`: Home screen, ViewModel and workspace models.
+- `workspace/`: R&D and Knowledge screens/ViewModel.
+- `settings/`: AI Hub/Settings screens and local provider preference.
+- `data/WorkspaceRepository.kt`: repository boundary.
 - `data/local/LocalWorkspaceDatabase.kt`: versioned SQLite database.
-- `home/WorkspaceModels.kt`: task, mission, note models and title validation.
-- `settings/ProviderPreferenceStore.kt`: app-private local provider preference.
+- `src/test/`: JVM tests.
+- `src/androidTest/`: Compose/navigation/database instrumentation tests.
 
-### Local data
+Full audited tree and ownership rules are in `docs/REPOSITORY_STRUCTURE.md`.
 
-- Existing database filename remains `cgpt_home.db`.
-- Schema v1 `home_tasks` table is preserved.
-- Schema v2 adds `research_missions` and `knowledge_notes`.
-- Settings can export tasks, mission plans and notes as a versioned JSON snapshot using Android's document picker.
-- No import/restore yet. Verify exported JSON before relying on it as a backup.
-- Provider preference is local metadata only; no provider is connected.
+## Actual feature state — do not overclaim
 
-### Actual tab workflows
-
-| Tab | Real behavior | Not implemented |
+| Tab | Implemented | Not implemented |
 |---|---|---|
-| Home | Create, complete, refresh, confirmed-delete local tasks | AI chat |
-| AI Hub | Persist preferred provider selection | Provider adapter, credentials, model calls |
-| R&D | Create/delete local mission plans | BOT execution, scheduler, backend submission |
-| Knowledge | Create/delete local notes | Cloud indexing, RAG, document ingestion |
-| Settings | Privacy/network status; export local records to JSON | Import/restore, cloud sync, account management |
+| Home | Local task create/complete/delete | AI chat |
+| AI Hub | Persist preferred provider locally | Provider connection, credentials, model calls |
+| R&D | Local mission plans with `PLANNED` status | BOT execution, scheduler, remote mission submission |
+| Knowledge | Local notes | RAG, document ingestion, cloud indexing |
+| Settings | Local information and JSON export | Import/restore, cloud sync, account management |
 
-Draft inputs are cleared only after successful writes. Loading/error/empty/retry states exist in local workflows. There is no remote service yet, so network-dependent controls are not falsely shown as connected.
+Database `cgpt_home.db`: schema v1 `home_tasks` preserved; schema v2 adds `research_missions` and `knowledge_notes`. Export is not restore. Preferred provider is not connected.
 
-## Automated tests added
+Backend is a prototype with shared bearer-token access and no user identity/tenant isolation. Do not expose publicly as a multi-user service.
 
-- JVM: four Home task title validation tests.
-- Android instrumentation: all five navigation destinations; preferred provider preference persistence; Home task save and completion; R&D mission creation; Knowledge note creation; v1→v2 migration preserves an existing Home task; JSON export includes tasks, missions and notes; Settings export entry point is visible.
-- Android CI runs debug build + JVM tests + API 35 emulator `connectedDebugAndroidTest`.
-- Android and Backend workflows now use per-branch concurrency to cancel stale validation runs.
+## Repository cleanup performed
 
-## Verification state — do not overclaim
+- Added root `AGENTS.md` with project boundaries, engineering workflow, data safety, Git rules, security boundaries and test expectations.
+- Added `docs/REPOSITORY_STRUCTURE.md` with the audited app tree, module ownership, file placement rules, keep/delete policy and build entry points.
+- Reworked `README.md` into the project entry point with links to the canonical engineering documents.
+- No tracked files were deleted: the audited tree contained no obvious generated build output, IDE state, local database, cache, APK, or secret. Existing docs contain valuable product decisions, acceptance criteria, audit history and handoff context.
+- Root `.gitignore` already excludes the main build/IDE/Python/cache/database/environment/signing-key patterns.
+- Gradle Wrapper is absent; add authentic wrapper scripts/JAR/properties and verify them rather than fabricating binaries.
 
-At handoff time, latest GitHub Actions runs are queued:
-- Android CI run: `50173866418` (queued)
-- Backend CI run: `50173866475` (pending)
+## CI and verification
 
-Therefore the current source has **not yet been CI-verified**. A previous Backend CI run passed on an earlier commit (`50171849811`); this is not proof for the current head. Prior Android artifact upload encountered a GitHub Actions storage-quota failure. No physical Android device/emulator QA has been performed in this session.
+The latest previously inspected CI job logs could not be retrieved (GitHub returned `404 BlobNotFound`), so the exact failure root cause was UNKNOWN. The current documentation-only commits have not yet been independently verified by a fresh CI run in this handoff.
 
-## Open blockers and risks
+- Android workflow: `.github/workflows/android-ci.yml`; builds debug APK, runs JVM test task and API 35 emulator instrumentation.
+- Backend workflow: `.github/workflows/backend-ci.yml`.
+- Historical CI results are not proof for the current branch head.
+- No physical-device QA has been evidenced.
+- No local Android Studio/emulator or developer PC shell has been verified in this environment.
 
-1. CI queue is pending; compile/test failures may still be present.
-2. Gradle Wrapper scripts/JAR/properties are absent; CI uses Gradle 9.6.0 directly.
-3. Android emulator tests are newly wired but not yet observed passing.
-4. Local JSON export exists; import/restore and conflict preview are not implemented.
-5. No physical-device QA; inspect keyboard, scroll, TalkBack, font scaling, lifecycle and restart persistence.
-6. No live AI chat/provider adapters or secure credential flow.
-7. R&D missions are local plans only; no BOT runtime.
-8. Backend is prototype-only: shared bearer token, no user/tenant ownership, rate limits or retention controls. Do not expose publicly.
-9. Android backup is disabled; uninstall/clear-data can destroy local records. Export and verify first.
+## Railway status
 
-## Next steps on PC
+Railway project discovery returned an empty accessible-project list in this session. No Railway project, service, deployment, domain, or database was created or modified. Railway is not required to organize the GitHub source tree. Revisit Railway only when a specific backend/service deployment target is identified and available.
 
-1. Pull latest `audit/fix` branch; confirm clean working tree and PR head before editing.
-2. Check runs `50173726642` and `50173726610`; if queued, wait. If failed, inspect exact logs and fix the first root cause only.
-3. Confirm `assembleDebug`, JVM unit tests and emulator instrumentation tests pass. Check artifact upload separately.
-4. On a physical Android device, install the debug APK and verify the existing Home task database migrates without data loss. Do not clear app storage.
-5. Test export via Android document picker and inspect the JSON file.
-6. Add import/restore only with schema validation, preview, explicit merge/replace choice, backup-before-restore and rollback.
-7. Continue app workflows after the local data foundation is verified; implement secure provider connection before real AI chat.
-8. Keep PR #1 Draft/Open. Never merge to `main` without explicit approval.
+## Current structural findings / next steps
 
-## Product boundaries
+1. Re-fetch PR #1 and current branch head before any further edit; PR metadata showed `mergeable: false` after the latest documentation commits. Investigate the reason before attempting any merge or branch operation.
+2. Trigger/check Android and backend CI for the exact current head; inspect actionable logs. Do not guess at previous log failures.
+3. Add authentic Gradle Wrapper and verify clean-checkout build.
+4. Inspect and validate the Android toolchain/dependency versions and CI runner/SDK compatibility.
+5. Continue app feature implementation only through the finding → root cause → design → implementation → integration → automated tests → device tests → recovery tests → verified lifecycle.
+6. Implement independent theme selection from the existing fixed `CgptLiteTheme.kt` and the existing theme/device specification.
+7. Continue secure provider connection and real AI chat only after credential storage, auth, cancellation, cost limits and error handling are designed.
+8. Add safe import/restore only with schema validation, preview, explicit merge/replace, backup-before-restore, transaction/rollback and integrity verification.
+9. Keep PR #1 Draft/Open and `main` unchanged until explicit approval.
 
-- “PLANNED” does not mean running.
-- “Preferred provider” does not mean connected.
-- JSON export does not mean restore is supported.
-- Local SQLite persistence does not mean cloud backup.
-- Self-healing means diagnosed and recoverable failures under policy; never silent self-modification or bypassing permissions.
+## Handoff rule
 
-## Continuation update — 2026-12-18 18:35 +06:00
-
-**Latest inspected PR head before this update:** `f286401b9867d949faf3bacf5b550f926c6410b6`  
-**Latest CI runs inspected:** Android `50294361927`; Backend `50294361993`. Both concluded failure.  
-**Log retrieval:** GitHub Actions job-log retrieval returned `404 BlobNotFound` for both jobs; job-step details were unavailable. The precise root cause of these two failures is therefore UNKNOWN, not proven to be an application-code failure.
-
-### Verified follow-up change
-
-- Android CI had a known independent failure mode: artifact upload can fail when GitHub Actions artifact storage quota is exhausted, even after build/tests succeed.
-- Changed APK upload to best-effort with `continue-on-error: true`; build and test failures still fail the job. This prevents optional artifact storage from masking the actual build/test result.
-- Commit: `db1f259d9d220ccf8f04b1531a188a094e2ff26f` on `audit/fix`.
-- PR #1 remains Draft/Open and targets `main`; no merge performed.
-- CI runs for this new commit were not yet visible at the time of this update. Do not claim this change is CI-verified.
-
-### Important investigation notes
-
-- `docs/MASTER_AUDIT_AND_APP_TREE.md` records an Android CI history where APK upload failed from storage quota and `testDebugUnitTest` was `NO-SOURCE`; this is separate from the later emulator boot timeout. Keep these failure modes distinct.
-- Current Android workflow pins `ubuntu-24.04`, installs SDK platform `android-37.2`, builds with Gradle 9.6.0, and runs API 35 emulator instrumentation tests.
-- Backend remains a shared-token prototype with one global missions table. Do not expose it as a multi-user service.
-- Gradle Wrapper, import/restore, live provider/chat, authenticated user/tenant isolation, real BOT execution and RAG remain unimplemented.
-
-### Next actions
-
-1. Recheck CI for commit `db1f259d9d220ccf8f04b1531a188a094e2ff26f` and inspect run/job metadata. If logs remain unavailable, use GitHub Actions UI or downloadable logs from the user's PC rather than guessing.
-2. Fix the first actionable CI root cause with evidence. Ensure `testDebugUnitTest` has actual source tests or remove the misleading task expectation only after confirming instrumentation coverage; do not label `NO-SOURCE` as unit-test success.
-3. Add a real Gradle Wrapper (scripts, JAR, properties) and verify clean checkout using the wrapper; do not handcraft a fake wrapper JAR.
-4. Continue P0 database restart/migration and safe import/restore implementation with backup-before-restore, preview, explicit merge/replace, transaction/rollback and integrity checks.
-5. Keep PR Draft/Open and `main` unchanged until explicit user approval.
-
-**Status rule:** the artifact-upload change is IMPLEMENTED, but its CI effect is NOT VERIFIED. Physical-device QA remains NOT DONE.
+Before continuing, read `AGENTS.md`, `docs/REPOSITORY_STRUCTURE.md`, and `docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md`. Re-check the live branch head and PR state. Update this file with exact commits, tests actually run, results, blockers and next actions after each substantial work session.
