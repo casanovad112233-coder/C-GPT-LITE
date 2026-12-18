@@ -64,7 +64,10 @@ def require_auth(authorization: str | None = Header(default=None)) -> None:
     if not API_TOKEN:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Backend authentication is not configured.")
     expected = f"Bearer {API_TOKEN}"
-    if authorization is None or not secrets.compare_digest(authorization, expected):
+    # compare_digest on str accepts ASCII only; compare UTF-8 bytes so malformed
+    # non-ASCII credentials are rejected with 401 instead of raising TypeError.
+    supplied_bytes = authorization.encode("utf-8") if authorization is not None else b""
+    if not secrets.compare_digest(supplied_bytes, expected.encode("utf-8")):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid bearer token.")
 
 @app.get("/health")
