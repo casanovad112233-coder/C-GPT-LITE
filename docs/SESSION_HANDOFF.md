@@ -12,6 +12,8 @@ This file is intentionally a short pointer. The complete, reconciled project sta
 - Commit: `58ab7cf26fee99d3cb08c15e16f48599856f1057`
 - Current source PR: [#4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4), open, not draft, targets `main`.
 - Earlier broad implementation PR: [#1](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1), open, draft, targets `main`.
+- Documentation handoff PR: [#5](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/5), open, draft, targets `fix/p0-completion`.
+- GitHub Actions runner blocker: [Issue #6](https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6).
 - Default branch: `main`; do not merge or release without explicit approval.
 
 ## Product goal
