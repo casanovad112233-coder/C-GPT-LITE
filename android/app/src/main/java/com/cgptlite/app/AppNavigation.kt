@@ -49,8 +49,11 @@ internal fun CgptLiteApp() {
     val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory(appContext))
     val workspaceViewModel: WorkspaceViewModel = viewModel(factory = WorkspaceViewModelFactory(appContext))
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.HOME.name) }
+    val themeStore = androidx.compose.runtime.remember { ThemePreferenceStore(appContext) }
+    var selectedTheme by rememberSaveable { mutableStateOf(themeStore.read().name) }
+    var themeSaveError by rememberSaveable { mutableStateOf<String?>(null) }
 
-    CgptLiteTheme {
+    CgptLiteTheme(choice = AppThemeChoice.valueOf(selectedTheme)) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Scaffold(
                 bottomBar = {
@@ -73,7 +76,7 @@ internal fun CgptLiteApp() {
                     AppTab.AI_HUB -> AiHubScreen(screenModifier)
                     AppTab.R_AND_D -> ResearchScreen(workspaceViewModel, screenModifier)
                     AppTab.KNOWLEDGE -> KnowledgeScreen(workspaceViewModel, screenModifier)
-                    AppTab.SETTINGS -> SettingsScreen(workspaceViewModel, screenModifier)
+                    AppTab.SETTINGS -> SettingsScreen(\n                        viewModel = workspaceViewModel,\n                        modifier = screenModifier,\n                        selectedTheme = AppThemeChoice.valueOf(selectedTheme),\n                        themeSaveError = themeSaveError,\n                        onThemeSelected = { choice ->\n                            runCatching { themeStore.write(choice) }\n                                .onSuccess {\n                                    selectedTheme = choice.name\n                                    themeSaveError = null\n                                }\n                                .onFailure { themeSaveError = it.message ?: "Could not save theme preference." }\n                        }\n                    )
                 }
             }
         }
