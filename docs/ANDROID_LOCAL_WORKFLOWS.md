@@ -1,7 +1,8 @@
 # Android local workflows and data contract
 
-**Status:** implementation added; GitHub CI and device verification pending.  
-**Branch:** `audit/fix`
+**Status:** local workflow implementation is present in the remediation source; GitHub CI and device verification pending.  
+**Current source baseline:** `fix/p0-completion` at `58ab7cf26fee99d3cb08c15e16f48599856f1057` (recheck before use).  
+**Canonical status:** [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md)
 
 ## Implemented local workflows
 
@@ -47,7 +48,7 @@ The merge/replace and invalid-input instrumentation test sources have been added
 - Read failures show a retry action.
 - Write failures retain the current in-memory list and show an error; existing records are not deliberately cleared.
 - Drafts are cleared only after a successful local write; failed writes keep the user's input available for retry. The app does not currently have a remote service, so there is no misleading "online" indicator or fake offline-to-online retry.
-- Do not uninstall or clear app storage while relying on these records. Export/restore is not implemented.
+- Do not uninstall or clear app storage while relying on these records. Local import/restore is implemented in source, but its instrumentation and physical-device recovery behavior remain unverified; export an external copy before uninstalling or clearing app storage.
 
 ## Automated test coverage added
 
