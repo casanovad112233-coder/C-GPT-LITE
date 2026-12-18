@@ -259,7 +259,7 @@ fun SettingsScreen(
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Data safety", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Import validates the version, record types, IDs, and size before changing data. Merge preserves existing IDs and skips collisions. Replace saves a private safety copy first and applies the imported rows in one SQLite transaction. Exported backups are never sent to a server.
+                Text("Import validates the version, record types, IDs, and size before changing data. Merge preserves existing IDs and skips collisions. Replace saves a private safety copy first and applies the imported rows in one SQLite transaction. Exported backups are never sent to a server.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
