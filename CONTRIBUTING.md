@@ -52,3 +52,22 @@ Use concise, action-oriented messages, for example:
 - `fix(android): preserve draft when local save fails`
 - `test(backend): cover mission pagination bounds`
 - `docs: update repository handoff`
+
+
+## Current project-specific entry points
+
+The standalone Android Gradle project is rooted in `android/`; the app module is `:app`. Once the authentic wrapper is committed under `android/gradle/wrapper/`, use:
+
+```bash
+cd android
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+./gradlew :app:connectedDebugAndroidTest
+```
+
+The canonical Android workflow is `.github/workflows/android.yml`; backend CI is `.github/workflows/backend-ci.yml`.
+
+For Termux Kotlin/JVM tooling, run `bash scripts/termux-kotlin-setup.sh` from the repository root. This does not install the Android SDK or replace emulator/desktop builds.
+
+Current Settings supports validated local JSON backup import/restore: Merge preserves local rows and skips ID collisions; Replace requires a second confirmation and writes an app-private safety snapshot before its SQLite transaction. Do not weaken those data-safety guarantees.
+
+**Product boundary:** provider choices in AI Hub are preferences only; R&D entries are local plans; no live provider adapter or BOT executor is available yet. The backend is a shared-token prototype and must not be exposed as a public multi-user service.
