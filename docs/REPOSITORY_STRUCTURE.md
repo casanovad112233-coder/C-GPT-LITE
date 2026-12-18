@@ -2,7 +2,7 @@
 
 **Repository:** `casanovad112233-coder/C-GPT-LITE`  
 **Working branch:** `fix/p0-completion` (branched from `audit/fix` to preserve the existing app implementation)  
-**Last audited:** 2026-12-18  
+**Last audited:** 2026-12-19  
 **Purpose:** Keep the source tree understandable, safe to edit, testable, and easy to hand off between developers and AI coding agents.
 
 ## 1. Root layout
@@ -11,13 +11,14 @@
 C-GPT-LITE/
 ├── .github/
 │   └── workflows/
-│       ├── android-ci.yml
+│       ├── android.yml
 │       └── backend-ci.yml
 ├── android/
 │   ├── settings.gradle.kts
 │   ├── build.gradle.kts
 │   ├── gradle.properties
 │   ├── gradlew (CI-generated; to be checked in)
+│   ├── gradlew.bat (CI-generated; to be checked in)
 │   ├── gradle/wrapper/ (authentic wrapper JAR + properties; pending artifact review)
 │   └── app/
 │       ├── build.gradle.kts
