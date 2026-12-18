@@ -241,7 +241,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().testTag("export_local_data")
                 ) { Text("Export local data (JSON)") }
                 OutlinedButton(
-                    onClick = { restoreLauncher.launch(arrayOf("application/json", "text/json")) },
+                    onClick = { restoreLauncher.launch(arrayOf("*/*")) },
                     enabled = !isRestoring,
                     modifier = Modifier.fillMaxWidth().testTag("restore_local_data")
                 ) { Text("Import / restore backup") }
@@ -259,7 +259,7 @@ fun SettingsScreen(
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Data safety", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("Import validates the version, record types, IDs, and size before changing data. Merge preserves existing IDs and skips collisions. Replace saves a private safety copy first and applies the imported rows in one SQLite transaction. Exported backups are never sent to a server.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Import validates the version, record types, IDs, and size before changing data. Merge preserves existing IDs and skips collisions. Replace saves a private safety copy first and applies the imported rows in one SQLite transaction. Exported JSON contains the local notes and task text in readable form; store it privately. The app does not upload it.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
