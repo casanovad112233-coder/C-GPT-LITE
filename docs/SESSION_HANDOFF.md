@@ -44,7 +44,14 @@ Do not describe local plans, provider preferences, mocked calls, queued records 
 - Source commits are confirmed on this branch.
 - Android compilation and instrumentation execution are still PENDING.
 
-### F-052 — backend Unicode bearer-token failure\n\n- Updated `require_auth` to compare UTF-8 byte strings, avoiding `TypeError` for non-ASCII credentials.\n- Added regression tests for non-ASCII authorization (401) and missing server token configuration (503).\n- Existing mission pagination implementation remains intact.\n- Backend tests are NOT RUN on this remediation head.\n\n### F-053 — local workspace backup import/restore implemented; tests pending
+### F-052 — backend Unicode bearer-token failure
+
+- Updated `require_auth` to compare UTF-8 byte strings, avoiding `TypeError` for non-ASCII credentials.
+- Added regression tests for non-ASCII authorization (401) and missing server token configuration (503).
+- Existing mission pagination implementation remains intact.
+- Backend tests are NOT RUN on this remediation head.
+
+### F-053 — local workspace backup import/restore implemented; tests pending
 
 - Added `WorkspaceBackupCodec` for strict version-1 JSON validation, 5 MiB maximum size, up to 10,000 records per collection, field validation and duplicate-ID rejection.
 - Settings opens a JSON document, shows a task/mission/note count preview, then allows Merge or a second-confirmation Replace.
