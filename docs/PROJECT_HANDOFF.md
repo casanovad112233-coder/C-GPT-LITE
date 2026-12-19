@@ -492,4 +492,4 @@ A previous check-run annotation, documented in Issue #6, explicitly reported an 
 4. Review and check in authentic Gradle Wrapper files only after obtaining and verifying the official artifact/checksum.
 5. Keep physical-device backup/restore and process-restart QA separate from emulator CI.
 
-**No source code, branch ref, PR state, billing setting, or deployment was changed as part of this reconciliation.**
+**No application source code, PR state, billing setting, or deployment was changed. This documentation update advanced only the `fix/p0-completion` branch.**
