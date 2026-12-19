@@ -462,3 +462,34 @@ Its acceptance checklist was corrected. Only the historical billing/spending-lim
 7. Integrate Android workflow/chat UI only after API and security contracts pass.
 
 **Current feature status:** workflow engine source and documentation are **IMPLEMENTED / NOT TESTED**. Product goal is not complete. No release or production-readiness claim is made.
+
+
+---
+
+## 2026-12-20 — live repository reconciliation
+
+**Verified from GitHub during this session:**
+
+- `main` is at `db9cdd9de3f41eff9cb2c88d97a6e9f243bb1009`. Its commit is the merge of PR #4, “perf(settings): validate backup preview off the main thread”.
+- `fix/p0-completion` is at `c82f684376064aafd0c953aee6ec12cc0b52f544` at the time of this inspection.
+- Comparing `main...fix/p0-completion`: status `diverged`, 27 commits ahead and 1 behind; merge base `37dce52eb1d15b3f5abd82fc7c1601f5461b1c1c`.
+- PR #4 is **merged into main**. Earlier statements in this document that PR #4 remained open are stale.
+- PR #8 is **merged into fix/p0-completion**, not into main. It added the durable dependency-aware workflow engine. Its merge does not itself establish that the workflow engine is on main.
+- PR #1 remains **Draft/Open** and targets main. Preserve this state.
+- The current branch still contains work beyond main, including the workflow-engine implementation and its tests. Do not force-push, rewrite history, or merge further changes without the required review/approval.
+
+### Current CI evidence
+
+For commit `c82f684376064aafd0c953aee6ec12cc0b52f544`, GitHub returned Android push run `50548382377` and Backend push run `50548382374`; both concluded `failure`. Their jobs have no exposed steps, and downloading their logs returned `BlobNotFound`. The exact cause of these two latest runs is **UNKNOWN**.
+
+A previous check-run annotation, documented in Issue #6, explicitly reported an account payment/spending-limit restriction on earlier jobs. That historical annotation must not be treated as proof of the cause of the latest runs without a matching annotation. Do not repeatedly dispatch workflows while runner execution is unavailable.
+
+### Next safe actions
+
+1. Inspect the single main-only commit / ancestry difference and verify the branch tree before any reconciliation.
+2. Keep PR #1 Draft/Open and do not merge to main.
+3. Resume CI only when runner availability is confirmed; then run backend tests, Android build/JVM tests, and API 35 instrumentation on the exact current head.
+4. Review and check in authentic Gradle Wrapper files only after obtaining and verifying the official artifact/checksum.
+5. Keep physical-device backup/restore and process-restart QA separate from emulator CI.
+
+**No source code, branch ref, PR state, billing setting, or deployment was changed as part of this reconciliation.**
