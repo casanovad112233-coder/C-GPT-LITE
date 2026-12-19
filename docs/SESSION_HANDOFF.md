@@ -1,42 +1,28 @@
 # C~GPT-LITE — Session Handoff Pointer
 
-**Updated:** 2026-12-19 05:52 (Asia/Dhaka)  
+**Updated:** 2026-12-19 21:24 (Asia/Dhaka)  
 **Repository:** `casanovad112233-coder/C-GPT-LITE`  
 **Canonical handoff:** [docs/PROJECT_HANDOFF.md](PROJECT_HANDOFF.md)
 
-This file is intentionally a short pointer. The complete, reconciled project state, product intent, architecture, feature inventory, exact GitHub branch/PR state, CI evidence, security boundaries, acceptance lifecycle and next-step plan are maintained in **[PROJECT_HANDOFF.md](PROJECT_HANDOFF.md)**.
+## Verified GitHub state
 
-## Last inspected source baseline
-
-- Branch: `fix/p0-completion`
-- Commit: `58ab7cf26fee99d3cb08c15e16f48599856f1057`
-- Current source PR: [#4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4), open, not draft, targets `main`.
-- Earlier broad implementation PR: [#1](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1), open, draft, targets `main`.
-- Documentation handoff PR: [#5](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/5), open, not draft, targets `fix/p0-completion`.
-- GitHub Actions runner blocker: [Issue #6](https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6).
-- Default branch: `main`; do not merge or release without explicit approval.
+- Source branch: `fix/p0-completion`
+- Latest source branch head: `37dce52eb1d15b3f5abd82fc7c1601f5461b1c1c`
+- Source PR #4: open, not draft, mergeable, not merged; targets `main`.
+- Documentation PR #5: open, not draft, mergeable, not merged; targets `fix/p0-completion`.
+- `main) remains at `a4a19efc702b38aa59035469700da7126f44c3ba`; no write or PR merge into `main` was performed.
+- The source branch now contains a two-parent integration commit that records both the prior remediation head and the then-current `main` head. The source tree was preserved.
 
 ## Product goal
 
-A local-first Android AI workbench built around **Reason → Execute → Audit**, preserving five top-level destinations: Home, AI Hub, R&D (home for all eight planned BOTs), Knowledge and Settings. The intended workflow is Ask → Choose → Work → Verify → Keep → Act. Do not invent unspecified BOT names or authorities.
+Build the intelligent C~GPT-LITE AI workflow application in the supplied six-screen visual direction, retaining five top-level destinations: Home, AI Hub, R&D (home for eight planned BOTs), Knowledge and Settings. The product must understand goals, plan work, coordinate approved models/tools/agents, verify outputs, preserve user-governed knowledge and deliver completed work. Current source does not yet provide live provider adapters, BOT execution or RAG.
 
-## Current source-level boundary
+## Verification and blocker
 
-- Home: local task workflows.
-- AI Hub: local preferred-provider setting only; no live provider adapter.
-- R&D: local `PLANNED` missions; no BOT execution.
-- Knowledge: local notes; no RAG or cloud indexing.
-- Settings: local theme/privacy/storage information, JSON export and implemented local JSON import/restore. Restore test sources exist but are not yet executed on the inspected source head.
-- Backend: FastAPI/SQLite prototype with shared bearer token and no tenant isolation; not safe for public multi-user exposure.
+Push-triggered Android run [50541497182](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50541497182) and Backend run [50541497198](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50541497198) for the latest source integration commit failed. Job metadata did not expose executed steps; no current-head build or test pass is established. The previously verified GitHub Actions billing/spending-limit blocker remains unresolved. Do not dispatch or rerun workflows until the account owner confirms the billing/spending limit has been fixed.
 
-## Current verification and blocker
+## Safety boundary
 
-The Android and backend Actions jobs associated with source commit `58ab7cf26fee99d3cb08c15e16f48599856f1057` failed within seconds before any workflow steps were recorded. Both job records had empty steps, runner ID 0 and no runner name. **Root cause (verified 2026-12-19): GitHub did not start the jobs because recent account payments have failed or the Actions spending limit needs to be increased.** Repository Actions are enabled. The billing API is not readable with the current token (HTTP 403), so the payment-versus-spending-limit sub-cause is still blocked. Do not rerun workflows or change application code until the account owner changes billing. See [Issue #6](https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6) and the authoritative handoff.
+No PR was merged into `main`; no force-push, history rewrite, release or production deployment was performed. The backend remains a shared-token prototype without tenant isolation and must not be exposed as a public multi-user service. Tests not run remain NOT RUN.
 
-No current-head Android APK build, JVM test, emulator instrumentation, backend pytest, physical-device QA, live provider connection or BOT execution is claimed as passing.
-
-## GitHub-only continuation rule
-
-All future project work should be performed through GitHub branches, commits, pull requests, repository files and GitHub Actions. Do not require Termux/local Git/local Gradle as the normal workflow. Re-fetch the current branch head before writes, inspect before edits, read back changes, verify commit/PR heads and report test results only when Actions provides evidence.
-
-**Continue from:** [the authoritative project handoff](PROJECT_HANDOFF.md), not from older status summaries in this file.
+**Continue from:** [the authoritative project handoff](PROJECT_HANDOFF.md). Re-fetch branch heads before every write.
