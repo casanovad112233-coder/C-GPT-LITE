@@ -146,3 +146,58 @@ This Kotlin CLI compiler is for Kotlin/JVM source experimentation; it does not r
 ## Handoff rule
 
 Before continuing, re-fetch the current branch head, read `AGENTS.md`, `docs/REPOSITORY_STRUCTURE.md`, and `docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md`, then continue from the highest verified milestone. Tests that were added but not run remain NOT RUN.
+
+---
+
+## Current continuation record — 2026-12-20 (Asia/Dhaka)
+
+This section supersedes earlier branch/PR/CI status statements above where they conflict. Earlier entries are retained as historical evidence.
+
+### Verified GitHub state
+
+- PR #4 was merged into `main` on 2026-12-19; merge commit: `db9cdd9de3f41eff9cb2c88d97a6e9f243bb1009`.
+- PR #5 was merged into `fix/p0-completion` on 2026-12-19; merge commit: `01e466fc40228a73deba100bccc007d976631d7c`.
+- PR #2 was merged into `main`; merge commit: `a4a19efc702b38aa59035469700da7126f44c3ba`.
+- PR #1 remains Draft/Open and unmerged.
+- PR #7 remains Draft/Open, targets `fix/p0-completion`, and was reported mergeable at the latest metadata read.
+- PR #7 head at this record: `32cccd4980f465558e7551d0b3a1fb5cb55583f5`.
+- No merge to `main`, release or production deployment was performed by this continuation work.
+
+### Durable workflow engine slice
+
+PR #7 adds `backend/cgpt_api/workflows.py`, integrates the router in `backend/cgpt_api/main.py`, extends `backend/tests/test_api.py`, and adds `docs/WORKFLOW_ENGINE.md`.
+
+Implemented source behavior:
+- SQLite-persisted workflow and step state.
+- Dependency graph validation (unique step IDs per workflow, known dependencies, no self-dependency, duplicate dependency or cycle).
+- Authenticated create/read and start/complete/fail/retry endpoints.
+- Dependency completion is required before a step starts.
+- State changes use SQLite write transactions.
+
+A schema defect was found and corrected before merge: step IDs were declared globally unique even though validation only required uniqueness inside one workflow. The step table now uses the composite primary key `(workflow_id, id)`; a regression test creates two workflows with the same step ID and checks their states remain isolated.
+
+This is a workflow state engine only. It does not yet connect a model provider, execute BOTs, run background workers, or provide tenant isolation.
+
+### Verification and CI
+
+- Backend tests and Android CI for the latest PR #7 head failed before exposing workflow steps or logs through the connected GitHub integration. The backend run was `50542453134` (job `155953125544`); the Android run was `50542453124` (job `155953126292`). Job records contained no step detail; log retrieval returned `BlobNotFound`.
+- Earlier handoff evidence records a GitHub check-run annotation stating jobs could not start because recent account payments had failed or the spending limit needed to be increased. The current failed runs' annotation was not independently retrieved in this continuation, so do not assert that exact cause for these two runs without fresh annotation evidence.
+- Backend pytest, compileall and Android build/tests are **NOT RUN successfully on the latest PR #7 head**. The added regression test is source-only until a runner executes it.
+- No local build or emulator is claimed.
+
+### Next engineering steps
+
+1. Resolve the GitHub Actions runner/account blocker with the account owner; do not repeatedly dispatch workflows while the same pre-runner failure persists.
+2. Once a runner is available, run backend dependency check, compileall and pytest on the exact PR #7 head.
+3. Add tests for invalid state transitions, missing workflow/step IDs, and persistence across API process restart.
+4. Add durable executor leases, ownership and idempotency before background execution.
+5. Design one real provider-backed conversation only after secure credential handling, request limits, cancellation, usage accounting, audit and tenant boundaries are in place.
+6. Keep Android integration and BOT execution disabled until API and security contracts are tested.
+
+### Evidence status
+
+- Source edits and GitHub readbacks: **VERIFIED**.
+- PR #7 metadata and latest head SHA: **VERIFIED**.
+- Workflow runtime behavior: **NOT TESTED**.
+- Backend tests / Android build / emulator / physical-device QA: **NOT VERIFIED**.
+- Provider connectivity, BOT execution, RAG and multi-tenant security: **NOT IMPLEMENTED**.
