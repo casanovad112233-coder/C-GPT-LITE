@@ -17,7 +17,6 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-DB_PATH = Path(os.environ.get("CGPT_LITE_DB", "./cgpt_lite.db"))
 router = APIRouter(prefix="/api/v1/workflows", tags=["workflows"])
 
 WorkflowStatus = Literal["queued", "running", "paused", "completed", "failed"]
@@ -29,8 +28,9 @@ def now() -> str:
 
 
 def connect() -> sqlite3.Connection:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, timeout=10)
+    db_path = Path(os.environ.get("CGPT_LITE_DB", "./cgpt_lite.db"))
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(db_path, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
