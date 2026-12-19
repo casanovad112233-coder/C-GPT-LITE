@@ -399,3 +399,66 @@ Known inconsistencies at the inspected baseline:
 - New push-triggered Actions runs for source commit `37dce52eb1d15b3f5abd82fc7c1601f5461b1c1c` failed: Android run [50541497182](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50541497182) and Backend run [50541497198](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50541497198). Job metadata did not provide step results; no build or test pass is established. The previously verified billing/spending-limit runner blocker remains unresolved. Do not dispatch or rerun until the account owner confirms the billing/spending limit is fixed.
 
 **Merge boundary:** conflict/history reconciliation happened only on the feature and documentation branches. PR #4 and PR #5 have not been merged into their base branches. No release or deployment occurred.
+
+---
+
+## 15. Current continuation record — 2026-12-20 (Asia/Dhaka)
+
+This section supersedes earlier branch, PR, CI and completion statements above wherever they conflict. Earlier entries are retained as historical evidence and must not be used as current status.
+
+### Verified repository and PR state
+
+- PR #4 was merged into `main` on 2026-12-19; merge commit: `db9cdd9de3f41eff9cb2c88d97a6e9f243bb1009`.
+- PR #2 was merged into `main`; merge commit: `a4a19efc702b38aa59035469700da7126f44c3ba`.
+- PR #5 was merged into `fix/p0-completion`; merge commit: `01e466fc40228a73deba100bccc007d976631d7c`.
+- PR #1 remains Draft/Open and unmerged.
+- PR #7 was closed without merge because its branch diverged after the base handoff changed. Its source was preserved and reapplied on a clean branch.
+- PR #8 is the active Draft/Open workflow-engine PR, targeting `fix/p0-completion`: https://github.com/casanovad112233-coder/C-GPT-LITE/pull/8
+- Current PR #8 head at this record: `5289162101ed6e7a844a99a1fdd9ea357a336d85`.
+- Branch `feat/durable-workflow-engine-current` is based directly on `fix/p0-completion` at `01e466fc40228a73deba100bccc007d976631d7c`. GitHub compare reports it ahead by eight commits and behind by zero.
+- No merge of PR #8, force-push, release, production deployment or direct change to `main` was performed.
+
+### Durable workflow engine — implemented, not yet tested
+
+Files:
+- `backend/cgpt_api/workflows.py`
+- `backend/cgpt_api/main.py`
+- `backend/tests/test_api.py`
+- `docs/WORKFLOW_ENGINE.md`
+- `docs/SESSION_HANDOFF.md`
+
+Implemented:
+- SQLite-persisted workflow and step state.
+- Dependency graph validation: workflow-local unique step IDs, known dependencies, no self-dependency, duplicate dependency or cycle.
+- Authenticated create/read and start/complete/fail/retry endpoints.
+- Dependency completion required before a step starts.
+- Transactional state transitions.
+- Workflow/step composite primary key, fixing a collision where different workflows could not reuse a step ID.
+- Tests for dependency gating, completion, invalid graph rejection, fail/retry, auth, workflow-local ID reuse, invalid transitions, missing resources, and persistence after API module reinitialization.
+
+This is a workflow state engine, **not** an AI executor. No provider adapter, live LLM call, BOT runtime, background worker, tenant isolation, distributed locking, scheduling, cancellation, pause/resume, or versioned artifact store is implemented. The shared-token backend remains unsuitable for public multi-user exposure.
+
+### CI and verification
+
+- Earlier PR #8 head `dc34543e88d615c1a5223b532b5165312bc0f711` had Backend CI run [50542578020](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50542578020), job `155953517086`, and Android CI run [50542577995](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50542577995), job `155953517688`. Both failed without exposed step details or downloadable job logs.
+- No CI run for the current PR #8 head was returned by the connected GitHub integration at the last check.
+- The precise cause for the exact PR #8-head failures is **UNKNOWN**. Earlier historical check-run annotations identified a billing/payment or spending-limit start restriction, but do not attribute the newer failures to that exact cause without their own annotation evidence.
+- Backend pytest, compileall, Android build, JVM tests, API 35 emulator tests and physical-device QA are **NOT VERIFIED** on the current PR #8 head. Test sources are not test results.
+
+### CI blocker issue
+
+Issue #6 remains open: https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6
+
+Its acceptance checklist was corrected. Only the historical billing/spending-limit annotation is marked confirmed. Current runner assignment, current-head workflow execution, successful backend tests and Android build/instrumentation remain unchecked. The account-level sub-cause (failed payment, spending limit or quota) is not known from the available integration.
+
+### Next engineering sequence
+
+1. Resolve GitHub Actions runner/account restriction with the account owner; do not repeatedly dispatch while jobs fail before steps.
+2. Run backend dependency validation, compileall and pytest on exact PR #8 head.
+3. Complete Android clean-checkout build, JVM tests and API 35 emulator tests; physical-device QA remains separate.
+4. Add workflow executor leases, idempotency and ownership before background execution.
+5. Establish identity/tenant isolation, rate limits, budget enforcement, audit and secret handling before any remote multi-user or BOT execution.
+6. Implement one real provider-backed conversation with streaming, cancellation, timeout, bounded retries, usage accounting, durable threads/messages and Truth Core provenance.
+7. Integrate Android workflow/chat UI only after API and security contracts pass.
+
+**Current feature status:** workflow engine source and documentation are **IMPLEMENTED / NOT TESTED**. Product goal is not complete. No release or production-readiness claim is made.
