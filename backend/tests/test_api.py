@@ -11,6 +11,7 @@ def make_client(tmp_path, monkeypatch):
     import cgpt_api.main as api
     importlib.reload(api)
     api.init_db()
+    api.init_workflow_db()
     return TestClient(api.app)
 
 
@@ -107,3 +108,150 @@ def test_missing_api_token_fails_closed(tmp_path, monkeypatch):
         assert error.value.status_code == 503
     finally:
         api.API_TOKEN = original_token
+
+
+
+def test_workflow_create_and_dependency_gated_execution(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    headers = {"Authorization": "Bearer test-token"}
+    created = client.post(
+        "/api/v1/workflows",
+        headers=headers,
+        json={
+            "title": "Prepare a verified report",
+            "objective": "Research, verify, then write.",
+            "steps": [
+                {"id": "research", "name": "Research sources"},
+                {"id": "verify", "name": "Verify evidence", "depends_on": ["research"]},
+                {"id": "write", "name": "Write report", "depends_on": ["verify"]},
+            ],
+        },
+    )
+    assert created.status_code == 201
+    workflow = created.json()
+    workflow_id = workflow["id"]
+    assert workflow["status"] == "queued"
+    assert len(workflow["steps"]) == 3
+
+    blocked = client.post(
+        f"/api/v1/workflows/{workflow_id}/steps/verify/start", headers=headers
+    )
+    assert blocked.status_code == 409
+
+    started = client.post(
+        f"/api/v1/workflows/{workflow_id}/steps/research/start", headers=headers
+    )
+    assert started.status_code == 200
+    completed = client.post(
+        f"/api/v1/workflows/{workflow_id}/steps/research/complete",
+        headers=headers,
+        params={"result": "Collected three primary sources."},
+    )
+    assert completed.status_code == 200
+    assert completed.json()["steps"][0]["status"] == "completed"
+
+    assert client.post(
+        f"/api/v1/workflows/{workflow_id}/steps/verify/start", headers=headers
+    ).status_code == 200
+    assert client.post(
+        f"/api/v1/workflows/{workflow_id}/steps/verify/complete",
+        headers=headers,
+        params={"result": "Claims checked."},
+    ).status_code == 200
+    assert client.post(
+        f"/api/v1/workflows/{workflow_id}/steps/write/start", headers=headers
+    ).status_code == 200
+    finished = client.post(
+        f"/api/v1/workflows/{workflow_id}/steps/write/complete",
+        headers=headers,
+        params={"result": "Report ready."},
+    )
+    assert finished.status_code == 200
+    assert finished.json()["status"] == "completed"
+
+
+def test_workflow_rejects_cycles_and_unknown_dependencies(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    headers = {"Authorization": "Bearer test-token"}
+    cyclic = client.post(
+        "/api/v1/workflows",
+        headers=headers,
+        json={
+            "title": "Cycle",
+            "objective": "Must be rejected",
+            "steps": [
+                {"id": "a", "name": "A", "depends_on": ["b"]},
+                {"id": "b", "name": "B", "depends_on": ["a"]},
+            ],
+        },
+    )
+    assert cyclic.status_code == 422
+
+    unknown = client.post(
+        "/api/v1/workflows",
+        headers=headers,
+        json={
+            "title": "Unknown dependency",
+            "objective": "Must be rejected",
+            "steps": [{"id": "a", "name": "A", "depends_on": ["missing"]}],
+        },
+    )
+    assert unknown.status_code == 422
+
+
+def test_workflow_retry_and_authentication(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    payload = {
+        "title": "Recover a failed task",
+        "objective": "Retry after failure.",
+        "steps": [{"id": "task", "name": "Run task"}],
+    }
+    assert client.post("/api/v1/workflows", json=payload).status_code == 401
+    headers = {"Authorization": "Bearer test-token"}
+    created = client.post("/api/v1/workflows", headers=headers, json=payload)
+    workflow_id = created.json()["id"]
+    assert client.post(
+        f"/api/v1/workflows/{workflow_id}/steps/task/start", headers=headers
+    ).status_code == 200
+    failed = client.post(
+        f"/api/v1/workflows/{workflow_id}/steps/task/fail",
+        headers=headers,
+        params={"error": "Provider timeout"},
+    )
+    assert failed.status_code == 200
+    assert failed.json()["status"] == "failed"
+    retried = client.post(
+        f"/api/v1/workflows/{workflow_id}/steps/task/retry", headers=headers
+    )
+    assert retried.status_code == 200
+    assert retried.json()["status"] == "queued"
+    assert retried.json()["steps"][0]["error"] is None
+
+
+def test_step_ids_are_scoped_to_each_workflow(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    headers = {"Authorization": "Bearer test-token"}
+    payload = {
+        "title": "Reusable step IDs",
+        "objective": "Step identifiers are workflow-local.",
+        "steps": [{"id": "research", "name": "Research"}],
+    }
+
+    first = client.post("/api/v1/workflows", headers=headers, json=payload)
+    second = client.post("/api/v1/workflows", headers=headers, json=payload)
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+    assert first.json()["id"] != second.json()["id"]
+    assert first.json()["steps"][0]["id"] == second.json()["steps"][0]["id"] == "research"
+
+    first_started = client.post(
+        f"/api/v1/workflows/{first.json()['id']}/steps/research/start", headers=headers
+    )
+    second_state = client.get(
+        f"/api/v1/workflows/{second.json()['id']}", headers=headers
+    )
+    assert first_started.status_code == 200
+    assert first_started.json()["steps"][0]["status"] == "running"
+    assert second_state.status_code == 200
+    assert second_state.json()["steps"][0]["status"] == "queued"
