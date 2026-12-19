@@ -18,7 +18,7 @@ All endpoints require the configured bearer token (`CGPT_LITE_API_TOKEN`).
 ## Guarantees in this slice
 
 - Workflow and step records are persisted in SQLite.
-- Step IDs are unique within a workflow.
+- Step IDs are unique within a workflow and may be reused by other workflows (database identity is the workflow/step pair).
 - Unknown dependencies, self-dependencies, duplicate dependencies and cycles are rejected before persistence.
 - State changes use SQLite write transactions.
 - A step cannot start until all declared dependencies are completed.
