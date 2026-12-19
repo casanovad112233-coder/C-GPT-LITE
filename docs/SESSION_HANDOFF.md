@@ -48,6 +48,7 @@ This section supersedes earlier branch, PR and CI status statements above where 
 - Requires dependencies to complete before a step can start.
 - Uses SQLite write transactions.
 - Regression test creates two workflows with the same step ID and checks their state remains isolated.
+- Additional tests reject invalid transitions and missing workflow/step IDs, and verify persisted workflow state remains readable after API module reinitialization (a process-restart approximation, not an OS-process test).
 - This is a state engine, not an LLM or BOT executor. No provider adapter, worker, scheduling, cancellation, pause/resume, tenant isolation or artifact store is claimed.
 
 ### Verification and CI
