@@ -48,7 +48,7 @@ def init_workflow_db() -> None:
             updated_at TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS workflow_steps (
-            id TEXT PRIMARY KEY,
+            id TEXT NOT NULL,
             workflow_id TEXT NOT NULL REFERENCES workflows(id) ON DELETE CASCADE,
             name TEXT NOT NULL,
             description TEXT NOT NULL,
@@ -57,7 +57,8 @@ def init_workflow_db() -> None:
             result TEXT,
             error TEXT,
             created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL
+            updated_at TEXT NOT NULL,
+            PRIMARY KEY (workflow_id, id)
         );
         CREATE INDEX IF NOT EXISTS idx_workflow_steps_workflow
             ON workflow_steps(workflow_id, created_at, id);
