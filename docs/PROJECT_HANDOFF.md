@@ -387,3 +387,15 @@ Known inconsistencies at the inspected baseline:
 - [ ] Update audit, README and handoff in the same change.
 - [ ] Verify commit SHA, PR head and CI run association.
 - [ ] Keep `main` unchanged unless the user explicitly approves merge.
+
+
+## 14. Latest GitHub reconciliation — 2026-12-19 21:24 Asia/Dhaka
+
+**Source branch reconciliation: VERIFIED.** The `fix/p0-completion` branch now points to merge commit `37dce52eb1d15b3f5abd82fc7c1601f5461b1c1c`, with parents `58ab7cf26fee99d3cb08c15e16f48599856f1057` and `a4a19efc702b38aa59035469700da7126f44c3ba` (`main` at the time of integration). Its tree is unchanged from the remediation head; the integration commit records both histories without discarding the existing implementation. Review confirmed the branch retains the main-line backend CI additions, UTF-8 bearer-token handling and regression coverage, together with the bounded mission pagination and its tests.
+
+- `main` remains at `a4a19efc702b38aa59035469700da7126f44c3ba`; no write was made to `main`.
+- PR #4 remains open, not draft, not merged, and GitHub now reports it as mergeable. It targets `main`.
+- PR #5 remains open, not draft, not merged, and GitHub now reports it as mergeable. It targets `fix/p0-completion` and its head includes the updated source baseline as a parent.
+- New push-triggered Actions runs for source commit `37dce52eb1d15b3f5abd82fc7c1601f5461b1c1c` failed: Android run [50541497182](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50541497182) and Backend run [50541497198](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50541497198). Job metadata did not provide step results; no build or test pass is established. The previously verified billing/spending-limit runner blocker remains unresolved. Do not dispatch or rerun until the account owner confirms the billing/spending limit is fixed.
+
+**Merge boundary:** conflict/history reconciliation happened only on the feature and documentation branches. PR #4 and PR #5 have not been merged into their base branches. No release or deployment occurred.
