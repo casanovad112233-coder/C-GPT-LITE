@@ -9,12 +9,14 @@ from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, Header, HTTPException, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 
 APP_VERSION = "0.1.0"
 DB_PATH = Path(os.environ.get("CGPT_LITE_DB", "./cgpt_lite.db"))
 API_TOKEN = os.environ.get("CGPT_LITE_API_TOKEN", "")
+DEFAULT_MISSION_PAGE_SIZE = 20
+MAX_MISSION_PAGE_SIZE = 100
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -64,10 +66,10 @@ def require_auth(authorization: str | None = Header(default=None)) -> None:
     if not API_TOKEN:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Backend authentication is not configured.")
     expected = f"Bearer {API_TOKEN}"
-    # compare_digest on str accepts ASCII only; compare UTF-8 bytes so malformed
-    # non-ASCII credentials are rejected with 401 instead of raising TypeError.
-    supplied_bytes = authorization.encode("utf-8") if authorization is not None else b""
-    if not secrets.compare_digest(supplied_bytes, expected.encode("utf-8")):
+    # compare_digest(str, str) only accepts ASCII. Compare UTF-8 bytes so
+    # malformed non-ASCII credentials are rejected with 401 rather than 500.
+    supplied = authorization.encode("utf-8") if authorization is not None else b""
+    if not secrets.compare_digest(supplied, expected.encode("utf-8")):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid bearer token.")
 
 @app.get("/health")
@@ -92,7 +94,14 @@ def create_mission(payload: MissionCreate) -> Mission:
     return mission
 
 @app.get("/api/v1/missions", response_model=list[Mission], dependencies=[Depends(require_auth)])
-def list_missions() -> list[Mission]:
+def list_missions(
+    limit: int = Query(default=DEFAULT_MISSION_PAGE_SIZE, ge=1, le=MAX_MISSION_PAGE_SIZE),
+    offset: int = Query(default=0, ge=0, le=1_000_000),
+) -> list[Mission]:
+    """Return a bounded page; ordering is stable when timestamps are equal."""
     with closing(connect_db()) as conn:
-        rows = conn.execute("SELECT * FROM missions ORDER BY created_at DESC").fetchall()
+        rows = conn.execute(
+            "SELECT * FROM missions ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
+            (limit, offset),
+        ).fetchall()
     return [Mission(**dict(row)) for row in rows]
