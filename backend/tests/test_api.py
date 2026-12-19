@@ -255,3 +255,69 @@ def test_step_ids_are_scoped_to_each_workflow(tmp_path, monkeypatch):
     assert first_started.json()["steps"][0]["status"] == "running"
     assert second_state.status_code == 200
     assert second_state.json()["steps"][0]["status"] == "queued"
+
+def test_workflow_rejects_invalid_transitions_and_missing_resources(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    headers = {"Authorization": "Bearer test-token"}
+    payload = {
+        "title": "Transition guards",
+        "objective": "Reject invalid state changes.",
+        "steps": [{"id": "task", "name": "Run task"}],
+    }
+    created = client.post("/api/v1/workflows", headers=headers, json=payload)
+    assert created.status_code == 201
+    workflow_id = created.json()["id"]
+
+    assert client.get("/api/v1/workflows/missing", headers=headers).status_code == 404
+    assert client.post(
+        f"/api/v1/workflows/{workflow_id}/steps/missing/start", headers=headers
+    ).status_code == 404
+
+    step_url = f"/api/v1/workflows/{workflow_id}/steps/task"
+    assert client.post(f"{step_url}/complete", headers=headers).status_code == 409
+    assert client.post(
+        f"{step_url}/fail", headers=headers, params={"error": "not running"}
+    ).status_code == 409
+    assert client.post(f"{step_url}/retry", headers=headers).status_code == 409
+
+    started = client.post(f"{step_url}/start", headers=headers)
+    assert started.status_code == 200
+    assert client.post(f"{step_url}/start", headers=headers).status_code == 409
+
+    completed = client.post(f"{step_url}/complete", headers=headers)
+    assert completed.status_code == 200
+    assert completed.json()["status"] == "completed"
+    assert client.post(
+        f"{step_url}/fail", headers=headers, params={"error": "already completed"}
+    ).status_code == 409
+    assert client.post(f"{step_url}/retry", headers=headers).status_code == 409
+
+
+def test_workflow_state_survives_api_module_reinitialization(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    headers = {"Authorization": "Bearer test-token"}
+    created = client.post(
+        "/api/v1/workflows",
+        headers=headers,
+        json={
+            "title": "Persisted workflow",
+            "objective": "Read state after API reinitialization.",
+            "steps": [{"id": "persist", "name": "Persist this state"}],
+        },
+    )
+    assert created.status_code == 201
+    workflow_id = created.json()["id"]
+
+    import cgpt_api.main as api
+    importlib.reload(api)
+    api.init_db()
+    api.init_workflow_db()
+    restarted_client = TestClient(api.app)
+
+    restored = restarted_client.get(
+        f"/api/v1/workflows/{workflow_id}", headers=headers
+    )
+    assert restored.status_code == 200
+    assert restored.json()["id"] == workflow_id
+    assert restored.json()["steps"][0]["id"] == "persist"
+    assert restored.json()["steps"][0]["status"] == "queued"
