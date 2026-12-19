@@ -12,6 +12,8 @@ from uuid import uuid4
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 
+from cgpt_api.workflows import init_workflow_db, router as workflow_router
+
 APP_VERSION = "0.1.0"
 DB_PATH = Path(os.environ.get("CGPT_LITE_DB", "./cgpt_lite.db"))
 API_TOKEN = os.environ.get("CGPT_LITE_API_TOKEN", "")
@@ -21,6 +23,7 @@ MAX_MISSION_PAGE_SIZE = 100
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    init_workflow_db()
     yield
 
 app = FastAPI(title="C~GPT-LITE API", version=APP_VERSION, lifespan=lifespan)
@@ -105,3 +108,7 @@ def list_missions(
             (limit, offset),
         ).fetchall()
     return [Mission(**dict(row)) for row in rows]
+
+
+# Workflow endpoints inherit the same fail-closed bearer authentication as the API.
+app.include_router(workflow_router, dependencies=[Depends(require_auth)])
