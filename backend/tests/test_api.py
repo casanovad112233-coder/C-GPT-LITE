@@ -226,3 +226,32 @@ def test_workflow_retry_and_authentication(tmp_path, monkeypatch):
     assert retried.status_code == 200
     assert retried.json()["status"] == "queued"
     assert retried.json()["steps"][0]["error"] is None
+
+
+def test_step_ids_are_scoped_to_each_workflow(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    headers = {"Authorization": "Bearer test-token"}
+    payload = {
+        "title": "Reusable step IDs",
+        "objective": "Step identifiers are workflow-local.",
+        "steps": [{"id": "research", "name": "Research"}],
+    }
+
+    first = client.post("/api/v1/workflows", headers=headers, json=payload)
+    second = client.post("/api/v1/workflows", headers=headers, json=payload)
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+    assert first.json()["id"] != second.json()["id"]
+    assert first.json()["steps"][0]["id"] == second.json()["steps"][0]["id"] == "research"
+
+    first_started = client.post(
+        f"/api/v1/workflows/{first.json()['id']}/steps/research/start", headers=headers
+    )
+    second_state = client.get(
+        f"/api/v1/workflows/{second.json()['id']}", headers=headers
+    )
+    assert first_started.status_code == 200
+    assert first_started.json()["steps"][0]["status"] == "running"
+    assert second_state.status_code == 200
+    assert second_state.json()["steps"][0]["status"] == "queued"
