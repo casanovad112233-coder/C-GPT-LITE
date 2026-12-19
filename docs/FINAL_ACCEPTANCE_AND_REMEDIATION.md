@@ -1,9 +1,9 @@
 # C~GPT-LITE — Final Acceptance & Remediation Standard
 
 **Status:** Governing engineering standard; implementation remains incomplete.  
-**Branch:** `audit/fix`  
-**Baseline reviewed:** `36857538568c6dbcfa8b8a603aeb8cd58b300564`  
-**Draft PR:** #1 — keep Draft/Open; do not merge without explicit approval.
+**Historical baseline:** `audit/fix` at `36857538568c6dbcfa8b8a603aeb8cd58b300564` (this document's original audit snapshot, not the current source head).  
+**Current source/handoff state:** see [docs/PROJECT_HANDOFF.md](PROJECT_HANDOFF.md).  
+**Merge boundary:** open PRs must remain unmerged unless the user explicitly approves.
 
 ## Non-negotiable completion lifecycle
 
@@ -49,7 +49,9 @@ A feature is not complete because a screen, button, model, endpoint, table, mock
 
 Never skip a state or infer a later state from an earlier one. A failed stage returns the feature to the relevant remediation state. Report partial progress honestly.
 
-## Current audited baseline — verified from repository source/PR metadata
+## Historical audited baseline — preserved for traceability
+
+The following section records the earlier audit snapshot. It is not a current-state declaration. Use [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) for current implementation and verification status.
 
 - Private repository: `casanovad112233-coder/C-GPT-LITE`.
 - Default branch: `main`; active work branch: `audit/fix`.
@@ -59,11 +61,11 @@ Never skip a state or infer a later state from an earlier one. A failed stage re
   - AI Hub: local preferred-provider setting only.
   - R&D: local mission plans with `PLANNED` status only.
   - Knowledge: local notes only.
-  - Settings: JSON export only; no import/restore.
-- Not implemented: live AI chat/provider adapters, secure provider credential connection, cloud sync, real BOT runtime/scheduler, RAG/document ingestion, account/tenant authentication, import/restore, and production-grade backend controls.
+  - Settings: JSON export only at this historical baseline; local import/restore was added later and is described in the current handoff.
+- At this historical baseline, live AI chat/provider adapters, secure provider credential connection, cloud sync, real BOT runtime/scheduler, RAG/document ingestion, account/tenant authentication, import/restore, and production-grade backend controls were not implemented. Local import/restore was implemented later; current test status is recorded in the project handoff.
 - Backend uses one environment-configured shared bearer token and has no user identity or tenant isolation. It is a prototype and must not be exposed as a public multi-user service.
 - Existing local DB is `cgpt_home.db`; schema v1 `home_tasks` is preserved and schema v2 adds mission/note tables.
-- Gradle Wrapper is absent.
+- Gradle Wrapper was absent at this historical baseline; check the current source tree and CI artifacts before relying on this statement.
 - No physical-device QA has been evidenced in the repository handoff.
 - At the reviewed head, Android CI run `50173913485` and Backend CI run `50173913539` were queued. No current-head CI pass is claimed.
 
@@ -139,4 +141,4 @@ For each feature, maintain:
 
 **Built ≠ Integrated ≠ Tested ≠ Verified.**
 
-The app must not be described as fully functional or production-ready until every release-critical feature has passed its complete lifecycle and the overall release gates have passed. Keep PR #1 Draft/Open and keep `main` unchanged until explicit approval.
+The app must not be described as fully functional or production-ready until every release-critical feature has passed its complete lifecycle and the overall release gates have passed. Keep `main` unchanged until explicit approval. Consult the current project handoff for live PR state.

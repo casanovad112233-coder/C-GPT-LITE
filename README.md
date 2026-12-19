@@ -13,7 +13,8 @@ A local-first Android AI workbench built around **Reason → Execute → Audit**
 - [Master gap register](docs/MASTER_AUDIT_AND_APP_TREE.md)
 - [Acceptance and remediation standard](docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md)
 - [Repository structure](docs/REPOSITORY_STRUCTURE.md)
-- [Current handoff](docs/SESSION_HANDOFF.md)
+- [Authoritative project handoff](docs/PROJECT_HANDOFF.md)
+- [Session handoff pointer](docs/SESSION_HANDOFF.md)
 
 ## Repository layout
 
@@ -56,15 +57,9 @@ CI publishes the APK and a separate `cgpt-lite-gradle-wrapper` artifact when Git
 
 Termux is supported for Git operations, Kotlin/JVM console experiments, and source editing. The Android APK build still requires the Android SDK and is currently validated by GitHub Actions or a desktop Android SDK environment.
 
-Install the Kotlin CLI compiler and configure the ARM64 Jansi workaround by running this script inside Termux from the repository root:
+For Kotlin/JVM command-line experiments, run `bash scripts/termux-kotlin-setup.sh` from the repository root inside Termux. The script installs Kotlin only when missing, verifies Java (installing Termux OpenJDK 21 only when needed), and compiles/runs a smoke test. It does not install the Android SDK or build an APK.
 
-```bash
-bash scripts/termux-kotlin-setup.sh
-```
-
-The script installs the Termux `kotlin` and `libjansi` packages, keeps the existing Java 17 runtime if present, adds a `kotlinc` shell function to the active shell profile, and compiles/runs a small Kotlin smoke test. Restart Termux or run `source ~/.bashrc` (or `source ~/.zshrc`) afterwards.
-
-**Note:** Termux's Kotlin/Jansi ARM64 issue is documented by the Termux package maintainers; the workaround points Jansi at Termux's native `$PREFIX/lib/jansi` library. If package installation fails, check `pkg search kotlin` and use a current official Termux build. Do not install Debian/Ubuntu packages inside Termux.
+On the inspected Termux ARM64 device, Kotlin/JVM compilation and JAR execution succeeded despite a non-fatal Jansi warning. The warning is caused by the native Jansi library expecting glibc (`libc.so.6`), which is unavailable in Android's Bionic environment. The old `libjansi` package and `$PREFIX/lib/jansi` workaround are not available on that device; the setup script no longer depends on them.
 
 This installs the Kotlin/JVM command-line compiler for source experiments. It does not install the Android SDK, Android Studio, or a device emulator. Android Compose APK builds remain CI/desktop builds.
 
@@ -93,7 +88,7 @@ PYTHONPATH=. pytest -q
 - **AI Hub:** locally saved preferred-provider choice; no provider is connected.
 - **R&D:** local research plans with `PLANNED` status; no BOT executes them.
 - **Knowledge:** local notes; no RAG or cloud indexing.
-- **Settings:** local theme choice, privacy/storage information, and JSON export. Import/restore is not implemented yet.
+- **Settings:** local theme choice, privacy/storage information, JSON export, and implemented local JSON import/restore (preview, merge, confirmed replace, safety snapshot and SQLite transaction). Instrumentation tests are present but remain unexecuted on the inspected remediation head.
 
 The local workspace uses versioned SQLite and preserves the existing `cgpt_home.db` Home-task table during the v1→v2 additive migration.
 
@@ -101,4 +96,6 @@ The local workspace uses versioned SQLite and preserves the existing `cgpt_home.
 
 A screen, endpoint, mock, queued mission, test file, or CI workflow is not proof of a working feature. Features progress through design, implementation, integration, automated tests, real-device tests, recovery tests, and evidence-backed verification.
 
-PR #1 remains Draft/Open and targets `main`. Keep `main` unchanged until explicitly approved. Do not publish releases or deploy the prototype backend as a multi-user service.
+Current source remediation is tracked by [PR #4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4) (open, not draft, mergeable; latest source head `37dce52`); [PR #1](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1) is open as draft. The documentation handoff is in [PR #5](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/5), open (not draft), mergeable and targeting `fix/p0-completion`. All source PRs targeting `main` remain unmerged. Keep `main` unchanged until explicitly approved. Do not publish releases or deploy the prototype backend as a multi-user service.
+
+**Project execution policy:** engineering changes, documentation, reviews, and CI verification are managed through GitHub. See [the authoritative handoff](docs/PROJECT_HANDOFF.md) for current branch state, blockers, evidence and next steps. GitHub Actions runner failures are tracked in [Issue #6](https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6).
