@@ -1,10 +1,10 @@
 # C~GPT-LITE — Authoritative Project Handoff
 
 **Record type:** Canonical engineering handoff and continuation contract  
-**Last reconciled:** 2026-12-19 05:52 (Asia/Dhaka)  
+**Last reconciled:** 2026-12-19 21:24 (Asia/Dhaka)  
 **Repository:** `casanovad112233-coder/C-GPT-LITE` (private)  
 **Handoff branch:** `docs/authoritative-project-handoff`  
-**Source code baseline inspected:** `fix/p0-completion` @ `58ab7cf26fee99d3cb08c15e16f48599856f1057`  
+**Current source branch head:** `fix/p0-completion` @ `37dce52eb1d15b3f5abd82fc7c1601f5461b1c1c`  
 **Current PR for source baseline:** [PR #4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4), open, not draft, base `main`  
 **Default branch:** `main`; no merge or release authorized by this handoff.
 
@@ -80,19 +80,19 @@ A successful workflow file is not proof that its job ran. A test source file is 
 - Private GitHub repository: `casanovad112233-coder/C-GPT-LITE`.
 - Default branch: `main`.
 - Source baseline branch: `fix/p0-completion`.
-- Source baseline commit: `58ab7cf26fee99d3cb08c15e16f48599856f1057`.
-- Commit subject: `perf(settings): validate backup preview off the main thread`.
+- Current source branch head: `37dce52eb1d15b3f5abd82fc7c1601f5461b1c1c` (two-parent integration commit; prior remediation and then-current `main` are parents).
+- Commit subject: `Merge main into fix/p0-completion`. The source tree is preserved from the prior remediation head.
 - The branch is based on the richer `audit/fix` implementation line, not the older bootstrap branch.
-- `main` was reported unchanged in the source handoff; verify its head before any future branch operation.
+- `main` was verified at `a4a19efc702b38aa59035469700da7126f44c3ba` during the reconciliation; it was not modified.
 
 ### Open pull requests observed
 
 | PR | Head | Base | State | Draft | Purpose |
 |---|---|---|---|---|---|
-| [#4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4) | `fix/p0-completion` @ `58ab7cf` | `main` | Open | No | P0 remediation and backup preview performance |
+| [#4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4) | `fix/p0-completion` @ `37dce52` | `main` | Open, mergeable | No | P0 remediation, backup preview performance and main-history reconciliation |
 | [#1](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1) | `audit/fix` @ `9d993c1` | `main` | Open | Yes | Earlier broad Android/app implementation and audit |
 
-Do not merge either PR or change the base branch without explicit user approval. This handoff is being prepared on its own documentation branch so the current source PR is not silently rewritten.
+PR #4 and PR #5 remain unmerged. The main-history reconciliation is recorded on the feature branch; no PR was merged and `main` was not changed.
 
 ### Other local-only history (not remotely verified now)
 
@@ -356,8 +356,8 @@ Known inconsistencies at the inspected baseline:
 ## 11. Documentation change record
 
 - Documentation branch: `docs/authoritative-project-handoff`.
-- Documentation PR: [#5](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/5), open, draft, targets `fix/p0-completion`.
-- Source PR #4 and default branch `main` were not modified by merging; no merge has been performed.
+- Documentation PR: [#5](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/5), open, not draft, mergeable, targets `fix/p0-completion`.
+- No pull request has been merged. `main` remains unchanged; `main` was integrated into the feature branch through the two-parent commit recorded in section 14.
 - Files changed in PR #5: `docs/PROJECT_HANDOFF.md`, `README.md`, `docs/SESSION_HANDOFF.md`, `docs/ANDROID_LOCAL_WORKFLOWS.md`, `docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md`.
 - These are documentation changes only. They have been read back from GitHub; no build/test success is implied.
 
@@ -367,7 +367,7 @@ Known inconsistencies at the inspected baseline:
 
 **NOT VERIFIED:** successful Android build, JVM tests on the current head, emulator instrumentation tests, current-head backend pytest, physical-device behavior, real AI provider connectivity, BOT execution, RAG, tenant isolation, production readiness or release.
 
-**BLOCKER:** GitHub Actions jobs for the inspected source head failed before any workflow steps ran; root cause is UNKNOWN.
+**BLOCKER:** GitHub Actions billing/spending-limit runner restriction remains unresolved. The latest Android and backend push runs for the reconciled source head failed; no build or test result is established.
 
 **No merge, release, production deployment or destructive change has been performed as part of this handoff preparation.**
 
