@@ -80,7 +80,6 @@ def require_auth(authorization: str | None = Header(default=None)) -> None:
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "cgpt-lite-api", "version": APP_VERSION}
 
-@app.get("/api/v1/providers", dependencies=[Depends(require_auth)])
 def _provider_configured(prefix: str) -> bool:
     has_key = bool(os.environ.get(f"{prefix}_API_KEY", "").strip())
     has_model = bool(
@@ -90,6 +89,7 @@ def _provider_configured(prefix: str) -> bool:
     return has_key and has_model
 
 
+@app.get("/api/v1/providers", dependencies=[Depends(require_auth)])
 def providers() -> dict[str, list[dict[str, str]]]:
     return {"providers": [
         {"id": "openai", "name": "OpenAI", "status": "adapter_pending"},
