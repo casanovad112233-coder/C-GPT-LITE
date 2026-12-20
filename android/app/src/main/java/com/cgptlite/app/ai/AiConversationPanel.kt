@@ -72,6 +72,8 @@ fun AiConversationPanel(viewModel: AiConversationViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            if (state.contextNoteTitles.isNotEmpty()) Text("Grounded with local notes: " + state.contextNoteTitles.joinToString(", "), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            state.contextWarning?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             state.model?.let { Text("Model: $it · tokens in/out: ${state.inputTokens}/${state.outputTokens}",
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall) }
         }
