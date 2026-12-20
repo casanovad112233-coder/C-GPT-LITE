@@ -2,7 +2,7 @@
 
 A local-first Android AI workbench built around **Reason → Execute → Audit**.
 
-> Current release boundary: the five-tab workspace and local SQLite workflows are implemented. Live AI chat, provider adapters, BOT execution, RAG, and cloud sync are not implemented yet.
+> Current boundary: local workspace workflows are implemented. A first backend-backed chat path and Anthropic, DeepSeek, and Z.AI GLM adapters are present on the active feature branch, but post-change CI, live provider connectivity, durable chat history, BOT execution, multi-user security, and production readiness are not verified.
 
 ## Start here
 
@@ -70,7 +70,12 @@ cd backend
 python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements-dev.txt
-export CGPT_LITE_API_TOKEN='replace-with-a-long-random-secret'
+$env:CGPT_LITE_API_TOKEN='replace-with-a-long-random-secret'
+$env:ANTHROPIC_API_KEY='your-server-side-key'
+$env:ANTHROPIC_MODEL='your-account-model-id'
+# Optional alternative providers (never place these keys in Android or Git):
+# $env:DEEPSEEK_API_KEY='...'; $env:DEEPSEEK_MODEL='...'
+# $env:ZAI_API_KEY='...'; $env:ZAI_MODEL='...'
 uvicorn cgpt_api.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -84,11 +89,11 @@ PYTHONPATH=. pytest -q
 
 ## Actual local application capabilities
 
-- **Home:** local task capture, completion, and deletion.
-- **AI Hub:** locally saved preferred-provider choice; no provider is connected.
+- **Home:** local task capture, completion, deletion, and a backend-backed AI conversation panel.
+- **AI Hub:** private HTTPS backend connection, encrypted backend bearer token, and local provider preference. Anthropic, DeepSeek, and Z.AI GLM server adapters are present on the active provider branch; each requires a provider key and model configured on the backend.
 - **R&D:** local research plans with `PLANNED` status; no BOT executes them.
-- **Knowledge:** local notes; no RAG or cloud indexing.
-- **Settings:** local theme choice, privacy/storage information, JSON export, and implemented local JSON import/restore (preview, merge, confirmed replace, safety snapshot and SQLite transaction). Instrumentation tests are present but remain unexecuted on the inspected remediation head.
+- **Knowledge:** local notes and bounded lexical note retrieval for chat; no vector RAG, document ingestion, or cloud indexing.
+- **Settings:** local theme choice, privacy/storage information, JSON export, and local JSON import/restore (preview, merge, confirmed replace, safety snapshot and SQLite transaction).
 
 The local workspace uses versioned SQLite and preserves the existing `cgpt_home.db` Home-task table during the v1→v2 additive migration.
 
@@ -96,6 +101,6 @@ The local workspace uses versioned SQLite and preserves the existing `cgpt_home.
 
 A screen, endpoint, mock, queued mission, test file, or CI workflow is not proof of a working feature. Features progress through design, implementation, integration, automated tests, real-device tests, recovery tests, and evidence-backed verification.
 
-Current source remediation is tracked by [PR #4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4) (open, not draft, mergeable; latest source head `37dce52`); [PR #1](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1) is open as draft. The documentation handoff is in [PR #5](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/5), open (not draft), mergeable and targeting `fix/p0-completion`. All source PRs targeting `main` remain unmerged. Keep `main` unchanged until explicitly approved. Do not publish releases or deploy the prototype backend as a multi-user service.
+The integrated source baseline includes the AI conversation foundation from PR #9. [PR #12](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/12) is a draft API 26 theme lint fix. The DeepSeek and Z.AI GLM adapter work is on a separate review branch; its PR is pending. Keep `main` unchanged until explicitly approved. Do not publish releases or deploy the shared-token prototype backend as a multi-user service.
 
 **Project execution policy:** engineering changes, documentation, reviews, and CI verification are managed through GitHub. See [the authoritative handoff](docs/PROJECT_HANDOFF.md) for current branch state, blockers, evidence and next steps. GitHub Actions runner failures are tracked in [Issue #6](https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6).
