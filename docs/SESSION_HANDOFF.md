@@ -78,3 +78,15 @@ This section supersedes earlier branch, PR and CI status statements above where 
 - Android Home conversation panel, AI Hub HTTPS backend settings, Android Keystore token encryption, and authenticated API client have been added. Android compilation/device tests and live backend/provider connectivity are still NOT VERIFIED.
 - Backend tests for this slice: local isolated tests are reported in the session record; GitHub CI is still required for repository-level verification.
 - Remaining: Android connection/client/UI integration, persistent chat history, Knowledge retrieval, provider live test, tenant isolation, BOT executor, and device/recovery QA.
+
+
+### Integrated AI and Knowledge work — 2026-12-20
+- Feature branch `feat/ai-conversation-foundation-p0`; draft PR #9 targets `fix/p0-completion`. No merge or main-branch changes.
+- Android Home conversation sends requests through the authenticated FastAPI backend. Backend uses Anthropic Messages API with server-side `ANTHROPIC_API_KEY` and environment-configured model IDs.
+- Android backend bearer token is encrypted at rest with AES-GCM and Android Keystore. HTTPS-only connection URL validation is in place; client redirects are disabled to avoid forwarding auth headers.
+- Added bounded local lexical retrieval from SQLite Knowledge notes (max five, max 4,000 chars each) and backend context validation (max 12,000 aggregate chars). UI lists note titles used. Notes are framed as untrusted reference material.
+- Unsupported OpenAI/Gemini/Grok provider choices are disabled in AI Hub; Anthropic remains the first adapter.
+- Added backend Knowledge-context tests and Android retrieval unit tests.
+- GitHub Actions still cannot start jobs: latest runs 50578037397 (Android) and 50578037300 (Backend) both have runner_id=0, blank runner_name, zero steps. A rerun attempt did not resolve this. No Android compilation, backend CI, emulator test, or live provider test has been verified.
+- Remaining critical gaps: durable chat history, streaming/cancel/retry, live backend/provider readiness check, real workflow worker with explicit approval and bounded tools, per-user auth/tenant isolation, semantic/vector RAG, multi-provider adapters, accessibility/performance and device QA.
+- Do not describe this as superintelligence or a production-ready autonomous agent. It is an early AI workbench vertical slice pending runtime verification and infrastructure.
