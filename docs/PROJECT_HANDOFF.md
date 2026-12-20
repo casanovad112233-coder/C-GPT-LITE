@@ -504,7 +504,7 @@ This section supersedes older source/feature status above where it conflicts. Hi
 ### Git state
 - Integrated source baseline inspected at `aa69bb4b0dc1b17a3c0d7e11ec13ff716c74b4de`, merge commit for PR #9.
 - Android API 26 theme lint correction is on draft PR #12: https://github.com/casanovad112233-coder/C-GPT-LITE/pull/12. It targets `fix/p0-completion`; it has not been merged.
-- DeepSeek and Z.AI GLM adapter implementation is on `feat/deepseek-zai-provider-adapters`, based on the lint-fix branch. A review PR is not yet open at the time of this record.
+- DeepSeek and Z.AI GLM adapter implementation is on `feat/deepseek-zai-provider-adapters`, based on the lint-fix branch. Draft PR #13 is open and targets the lint-fix branch: https://github.com/casanovad112233-coder/C-GPT-LITE/pull/13. Current inspected head: `df011d3d829603364f3c51a21bbb2395c4a98337`.
 - `main` was not modified by this work. No release, deployment, force-push or merge was performed.
 
 ### Current provider source scope
@@ -520,7 +520,9 @@ This section supersedes older source/feature status above where it conflicts. Hi
 ### Verification evidence and limitations
 - On the integrated baseline before the API 26 theme fix, a diagnostic Android build completed Kotlin compilation and APK assembly, then failed `:app:lintDebug` because `android:windowLightNavigationBar` was declared in base `values/` resources while minSdk is 26. The correction moves the attribute to `values-v27/`.
 - Backend test run on the integrated baseline: 25 passed, 1 warning, in an isolated Python 3.12 environment. This does not verify the subsequent provider branch.
-- The provider branch has **NOT RUN / NOT VERIFIED** backend tests, Android compilation/JVM tests, GitHub Actions, emulator instrumentation, or live provider connectivity at the time of this record.
+- GitHub Actions push runs for PR #12's head `e691dd02302db4e7b70b6eda7c32dc37f4ef45e2`: Android [50666043547](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666043547) and Backend [50666043656](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666043656), both failed before exposing any steps; job log download returned BlobNotFound.
+- GitHub Actions push runs for provider head `df011d3d829603364f3c51a21bbb2395c4a98337`: Android [50666360788](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666360788) and Backend [50666360782](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666360782), both failed with empty step arrays and no downloadable logs. The exact cause is UNKNOWN; do not attribute it to the historical billing annotation without current annotation evidence.
+- The provider branch has **NOT VERIFIED** backend tests, Android compilation/JVM tests, emulator instrumentation, or live provider connectivity. Source-level tests were added, but no runner executed them.
 - No API keys were supplied or accessed. No live calls to Anthropic, DeepSeek or Z.AI were made.
 - The backend remains shared-token and single-user only; do not expose it as a public multi-user service.
 
