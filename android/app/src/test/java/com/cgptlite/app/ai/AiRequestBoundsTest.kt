@@ -21,6 +21,19 @@ class AiRequestBoundsTest {
     }
 
     @Test
+    fun messagesDropOversizedStaleTurnsWhenRecentTurnsAreValid() {
+        val input = listOf(
+            AiChatTurn("user", "x".repeat(AiRequestBounds.MAX_MESSAGE_CHARS + 1)),
+            AiChatTurn("assistant", "recent answer"),
+            AiChatTurn("user", "latest")
+        )
+
+        val bounded = AiRequestBounds.messages(input)
+
+        assertEquals(listOf("recent answer", "latest"), bounded.map { it.content })
+    }
+
+    @Test
     fun messagesRejectAnySingleTurnOverBackendLimit() {
         val input = listOf(AiChatTurn("user", "x".repeat(AiRequestBounds.MAX_MESSAGE_CHARS + 1)))
 
