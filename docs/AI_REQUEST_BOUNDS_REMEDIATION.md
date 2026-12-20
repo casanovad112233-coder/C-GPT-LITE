@@ -10,7 +10,7 @@
 
 **Evidence:** the backend accepts at most five Knowledge items, 4,000 characters per item, and 12,000 aggregate title-plus-content characters. The Android client previously applied only the five-item count and could send up to approximately 20,000 content characters. A valid local note selection could therefore be rejected by the backend with HTTP 422.
 
-**Correction:** `AiRequestBounds.knowledge` now applies the backend's item, title, count and aggregate limits before serialization. It truncates only the outbound context copy; saved local notes are not modified.
+**Correction:** `AiRequestBounds.knowledge` now applies the backend's item, title, count and aggregate limits before serialization. It truncates only the outbound context copy; saved local notes are not modified. The conversation UI now lists the bounded note set actually sent, not the larger pre-bounded retrieval set.
 
 ### F-056 — Conversation history could exceed the backend aggregate limit
 
@@ -27,6 +27,7 @@
 ## Changed files
 
 - `android/app/src/main/java/com/cgptlite/app/ai/AiChatClient.kt`
+- `android/app/src/main/java/com/cgptlite/app/ai/AiConversationViewModel.kt`
 - `android/app/src/test/java/com/cgptlite/app/ai/AiRequestBoundsTest.kt`
 
 ## Verification
