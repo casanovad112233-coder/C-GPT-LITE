@@ -279,6 +279,8 @@ def test_chat_adapter_factory_routes_supported_providers(monkeypatch):
     monkeypatch.setenv("DEEPSEEK_MODEL", "deepseek-test-model")
     monkeypatch.setenv("ZAI_API_KEY", "zai-key")
     monkeypatch.setenv("ZAI_MODEL", "zai-test-model")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "anthropic-key")
+    monkeypatch.setenv("ANTHROPIC_MODEL", "anthropic-test-model")
 
     assert isinstance(get_chat_adapter("deepseek"), OpenAICompatibleMessagesAdapter)
     assert get_chat_adapter("deepseek").provider == "deepseek"
