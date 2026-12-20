@@ -31,7 +31,7 @@
 
 ## Verification
 
-- **IMPLEMENTED / NOT TESTED:** the fixes and three JVM regression tests are committed to this review branch.
+- **IMPLEMENTED / NOT TESTED:** the fixes and four JVM regression tests are committed to this review branch.
 - **NOT RUN:** Android compilation, JVM tests, lint, emulator instrumentation and physical-device QA. GitHub Actions jobs on the parent provider branch failed before any steps were exposed; the current failure cause is unknown.
 - **NOT CLAIMED:** live provider connectivity, production readiness, multi-user backend security or BOT execution.
 
