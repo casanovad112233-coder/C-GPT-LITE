@@ -57,7 +57,7 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("AI Hub", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text("Connect the first real model adapter and manage the private backend connection.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Connect your private backend and choose a configured model provider.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         AiConnectionSettings()
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
