@@ -2,7 +2,7 @@
 
 ## Scope
 
-This change adds the first real provider-backed conversation path to the existing five-tab C~GPT-LITE Android application. It keeps the Kotlin/Compose application as the only client and uses the existing FastAPI backend. The uploaded HTML workbench is a feature reference, not a second application runtime.
+This change adds the first real provider-backed conversation path to the existing five-tab C-GPT-LITE Android application. It keeps the Kotlin/Compose application as the only client and uses the existing FastAPI backend. The uploaded HTML workbench is a feature reference, not a second application runtime.
 
 ## Provider boundary
 
@@ -46,6 +46,7 @@ The response contains `answer`, `provider`, `model`, and input/output token coun
 - Home now contains the conversation panel and sends bounded conversation history to the backend.
 - AI Hub accepts the backend HTTPS URL and bearer token. The token is encrypted with AES-GCM using Android Keystore; only the encrypted value is stored in app preferences.
 - The Android app does not store the Anthropic provider key. The manifest now declares the INTERNET permission, and the client refuses non-HTTPS URLs.
+- The Android client caps backend response bodies at 1,000,000 bytes while reading, before decoding; an oversized response is rejected without first buffering the full body.
 - Conversation messages currently live only for the active ViewModel session; they are not yet stored in SQLite.
 - The app displays configured model and token usage returned by the backend. Saving connection settings is not proof that the endpoint is reachable.
 
@@ -55,4 +56,4 @@ The Android client performs deterministic lexical retrieval over saved local not
 
 ## Remaining work
 
-This is the first vertical slice, not the complete intelligence roadmap. Chat history is currently session-only in Android. Durable conversation storage, Knowledge/RAG context injection, streaming/cancellation, per-user identity and tenant isolation, real BOT workers, tool permissions, approvals, and end-to-end device QA remain future work. Workflow status endpoints are not model execution.
+This is the first vertical slice, not the complete intelligence roadmap. Chat history is currently session-only in Android. Durable conversation storage, streaming/cancellation, per-user identity and tenant isolation, real BOT workers, tool permissions, approvals, and end-to-end device QA remain future work. Workflow status endpoints are not model execution.
