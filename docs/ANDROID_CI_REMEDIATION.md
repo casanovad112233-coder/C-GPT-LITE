@@ -1,36 +1,49 @@
-# Android CI SDK package correction
+# Android CI runner blocker and SDK package validation
 
 **Date:** 2026-12-20  
-**Scope:** Android CI SDK installation only.
+**Scope:** Android CI diagnosis; no application source changes.
 
-## Finding
+## SDK package configuration
 
-The Android module configures compileSdk as API 37 with minorApiLevel = 2, but the CI workflow attempted to install the SDK package path `platforms;android-37.2` and Build Tools `36.0.0`.
+The Android module compiles against API 37.2 (compileSdk API 37, minorApiLevel = 2). The workflow package identifiers are:
 
-The Android 17 SDK setup documentation identifies Android 17 as API 37 and instructs developers to use the Android SDK Build-Tools 37 line. The SDK Manager documentation specifies SDK-style package paths such as `platforms;android-36`; current Android 37 CI examples use `platforms;android-37.0` with `build-tools;37.0.0`.
+- platforms;android-37.2
+- build-tools;36.0.0
 
-## Correction
+These identifiers are intentional. Google's Android SDK platform source records the Android 37.2 package as installed via platforms/android-37.2. Android's AGP compatibility documentation lists API 37.2 support beginning with AGP 9.4.0 and lists Build Tools 36.0.0 as the default for AGP 9.4. The repository's AGP 9.5.3 is newer.
 
-The Android CI workflow now installs:
+The previous proposed change to platforms;android-37.0 and build-tools;37.0.0 was not supported by the evidence and has been reverted.
 
-- `platforms;android-37.0`
-- `build-tools;37.0.0`
+## Actual CI failure
 
-The Gradle module API 37.2 minor API configuration is unchanged. Gradle, AGP, Kotlin/Compose versions, emulator API 35 test target, and application sources are unchanged.
+GitHub Actions jobs for the current PR head fail before any workflow step starts:
 
-## Verification status
+- Android run: 50611200043; latest job attempt: 156167728051; no steps and no downloadable log.
+- Backend run: 50611200049; latest job: 156167728196; no steps and no downloadable log.
+- A retry of Android run 50611200043 was accepted, then its job 156170888403 also completed as failure with no steps or logs.
 
-- [x] Workflow package IDs updated on isolated repair branch.
-- [ ] GitHub Actions Android build — pending runner execution.
-- [ ] Gradle JVM unit tests — pending runner execution.
-- [ ] API 35 emulator instrumentation tests — pending runner execution.
-- [ ] Debug APK artifact — pending successful build/upload.
-- [ ] Physical Android device QA — not run.
+Repository Issue #6 records a historical GitHub check-run annotation stating that a job was not started because recent account payments had failed or the spending limit needed to be increased. That establishes a historical account-level runner blocker, but the latest failed attempts expose no annotation, so the exact current cause remains UNKNOWN.
 
-A previous Actions retry failed before any workflow step ran (no step summaries or job logs were available). That is an infrastructure/runner-startup failure, not evidence that the Android source compiles or fails to compile.
+This is not evidence of an Android compilation failure. Gradle, Kotlin compilation, JVM tests, emulator tests, and APK creation have not started and remain NOT RUN.
+
+## Required action to unblock CI
+
+Check the repository owner's GitHub Actions billing/payment status and spending limit, then rerun the workflow. No source-code change can repair an account-level runner provisioning block.
+
+## Verification
+
+- [x] Read current Android workflow and Android Gradle compileSdk configuration.
+- [x] Reverted the unsupported SDK package-name change on the isolated repair branch.
+- [x] Confirmed the latest retry again failed before any steps.
+- [ ] Android Gradle build — NOT RUN.
+- [ ] JVM unit tests — NOT RUN.
+- [ ] API 35 emulator instrumentation tests — NOT RUN.
+- [ ] Debug APK artifact — NOT CREATED.
+- [ ] Physical-device QA — NOT RUN.
 
 ## References
 
-- [Android 17 SDK setup](https://developer.android.com/about/versions/17/setup-sdk)
-- [Android 17 QPR2 / API 37.2](https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp)
+- [Google SDK platform source: Android SDK Platform 37.2 package](https://android.googlesource.com/platform/prebuilts/fullsdk/platforms/+/refs/heads/snapshot-goog-androidx-platform)
+- [Android Gradle Plugin compatibility and API levels](https://developer.android.com/build/releases/about-agp)
 - [Android SDK Manager package syntax](https://developer.android.com/tools/sdkmanager)
+- [Repository CI blocker issue #6](https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6)
