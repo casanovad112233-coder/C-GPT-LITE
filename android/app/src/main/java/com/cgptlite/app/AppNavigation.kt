@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cgptlite.app.ai.AiConversationViewModel
+import com.cgptlite.app.ai.AiConversationViewModelFactory
 import com.cgptlite.app.home.HomeScreen
 import com.cgptlite.app.home.HomeViewModel
 import com.cgptlite.app.home.HomeViewModelFactory
@@ -47,6 +49,7 @@ private enum class AppTab(val label: String, val icon: ImageVector) {
 internal fun CgptLiteApp() {
     val appContext = LocalContext.current.applicationContext
     val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory(appContext))
+    val aiConversationViewModel: AiConversationViewModel = viewModel(factory = AiConversationViewModelFactory(appContext))
     val workspaceViewModel: WorkspaceViewModel = viewModel(factory = WorkspaceViewModelFactory(appContext))
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.HOME.name) }
     val themeStore = androidx.compose.runtime.remember { ThemePreferenceStore(appContext) }
@@ -75,7 +78,7 @@ internal fun CgptLiteApp() {
             ) { padding ->
                 val screenModifier = Modifier.fillMaxSize().padding(padding)
                 when (AppTab.valueOf(selectedTab)) {
-                    AppTab.HOME -> HomeScreen(homeViewModel, screenModifier)
+                    AppTab.HOME -> HomeScreen(homeViewModel, aiConversationViewModel, screenModifier)
                     AppTab.AI_HUB -> AiHubScreen(screenModifier)
                     AppTab.R_AND_D -> ResearchScreen(workspaceViewModel, screenModifier)
                     AppTab.KNOWLEDGE -> KnowledgeScreen(workspaceViewModel, screenModifier)

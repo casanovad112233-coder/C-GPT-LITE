@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cgptlite.app.AppThemeChoice
+import com.cgptlite.app.ai.AiConnectionSettings
 import com.cgptlite.app.data.WorkspaceBackupCodec
 import com.cgptlite.app.data.WorkspaceBackupPreview
 import com.cgptlite.app.workspace.WorkspaceViewModel
@@ -55,7 +56,8 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("AI Hub", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text("Provider preferences and connection readiness.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Connect the first real model adapter and manage the private backend connection.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        AiConnectionSettings()
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("PREFERRED PROVIDER", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
@@ -75,7 +77,7 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
                             modifier = Modifier.testTag("provider_${provider.lowercase()}")
                         )
                         Text(provider, modifier = Modifier.weight(1f))
-                        Text("Not connected", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (provider == "Claude") "First adapter" else "Not implemented", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 saveError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
@@ -84,7 +86,7 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Connection status", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("No provider adapter or secure credential flow is active. This preference is stored locally only; it does not connect to a provider, send prompts, or incur API charges.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Anthropic Claude is the first implemented adapter. The backend must be configured with its provider key and model. OpenAI, Gemini and Grok remain preferences only and are not connected.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
