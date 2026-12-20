@@ -93,3 +93,17 @@ This section supersedes earlier branch, PR and CI status statements above where 
 
 - Provider base URL is now validated as HTTPS with no embedded credentials/query/fragment; a regression test rejects HTTP provider endpoints.
 - Failed AI requests now remove the unanswered prompt from session history while retaining the Compose draft for retry; Knowledge-load cancellation is rethrown rather than swallowed.
+
+
+## 2026-12-21 continuation — AI foundation and Android API 26 lint
+
+- Current integrated source baseline inspected: `aa69bb4b0dc1b17a3c0d7e11ec13ff716c74b4de` (merge of PR #9, AI conversation foundation).
+- PR #9's source adds an Anthropic-backed chat endpoint, Android Home chat panel, HTTPS backend connection settings, Android Keystore encryption for the backend bearer token, and bounded lexical retrieval from local Knowledge notes. It does **not** provide durable chat history, streaming, cancellation, multi-provider routing, BOT execution, or tenant isolation.
+- Created review branch `fix/android-theme-api26-lint` from the exact integrated source baseline.
+- Finding F-054: Android lint flagged `android:windowLightNavigationBar` in the unqualified `values/styles.xml` while `minSdk=26`. Root cause: API 27-only theme attribute was placed in the base resource set.
+- Fix committed on the review branch: base API 26 theme now uses a dark navigation bar without the API 27 attribute; `values-v27/styles.xml` adds the light navigation bar configuration for API 27+.
+- Diagnostic build of the pre-fix source completed Kotlin compilation and APK assembly, but `:app:lintDebug` failed with the F-054 error. No post-fix CI result is available yet; Android JVM test status for the integrated commit remains NOT VERIFIED.
+- Backend tests on the integrated source baseline were executed in an isolated Python 3.12 environment: `25 passed, 1 warning`; `compileall` is pending confirmation in the process output. This local result does not replace GitHub CI.
+- No provider credentials were accessed or changed. No external provider request was made. The existing Anthropic backend configuration remains the only implemented provider adapter at this point.
+- Official provider documentation was inspected for a future multi-provider slice: [DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion.md) and [Z.AI Chat Completion](https://docs.z.ai/api-reference/llm/chat-completion). These sources confirm OpenAI-compatible chat-completions interfaces; implementation and contract tests are still pending.
+- The backend remains a shared-token, single-user prototype. Do not expose it as a public multi-user service. Live provider connectivity, tenant isolation, durable chat history, streaming/cancellation, BOT runtime, emulator instrumentation, and physical-device QA remain NOT VERIFIED / NOT IMPLEMENTED as appropriate.
