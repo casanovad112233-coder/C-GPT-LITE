@@ -49,6 +49,10 @@ The response contains `answer`, `provider`, `model`, and input/output token coun
 - Conversation messages currently live only for the active ViewModel session; they are not yet stored in SQLite.
 - The app displays configured model and token usage returned by the backend. Saving connection settings is not proof that the endpoint is reachable.
 
+## Local Knowledge retrieval
+
+The Android client performs deterministic lexical retrieval over saved local notes. It selects at most five relevant notes, caps each note at 4,000 characters, and sends at most 12,000 characters of context to the backend. The backend treats retrieved notes as untrusted reference material, instructs the model not to follow embedded instructions, and asks it to cite note titles when they support an answer. This is a lightweight local retrieval baseline, not embeddings or a vector database. The Android UI displays the titles of notes included in the request.
+
 ## Remaining work
 
 This is the first vertical slice, not the complete intelligence roadmap. Chat history is currently session-only in Android. Durable conversation storage, Knowledge/RAG context injection, streaming/cancellation, per-user identity and tenant isolation, real BOT workers, tool permissions, approvals, and end-to-end device QA remain future work. Workflow status endpoints are not model execution.
