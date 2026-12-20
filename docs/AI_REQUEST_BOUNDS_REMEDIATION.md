@@ -31,8 +31,9 @@
 
 ## Verification
 
+- **PARTIALLY VERIFIED:** an isolated Kotlin/JVM compile and executable smoke checks passed for the request-bound and bounded-response helper logic. This is not a Gradle project build and does not execute the four JUnit regression tests.
 - **IMPLEMENTED / NOT TESTED:** the fixes and four JVM regression tests are committed to this review branch.
-- **NOT RUN:** Android compilation, JVM tests, lint, emulator instrumentation and physical-device QA. GitHub Actions jobs on the parent provider branch failed before any steps were exposed; the current failure cause is unknown.
+- **NOT RUN:** full Android compilation, JUnit tests, lint, emulator instrumentation and physical-device QA. GitHub Actions jobs on the parent provider branch failed before any steps were exposed; the current failure cause is unknown.
 - **NOT CLAIMED:** live provider connectivity, production readiness, multi-user backend security or BOT execution.
 
 ## Next acceptance commands
