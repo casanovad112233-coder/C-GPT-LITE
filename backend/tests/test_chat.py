@@ -270,3 +270,25 @@ def test_openai_compatible_adapters_reject_insecure_base_urls(monkeypatch, provi
     with pytest.raises(HTTPException) as error:
         OpenAICompatibleMessagesAdapter(provider)
     assert error.value.status_code == 503
+
+
+def test_chat_adapter_factory_routes_supported_providers(monkeypatch):
+    from cgpt_api.chat import AnthropicMessagesAdapter, OpenAICompatibleMessagesAdapter, get_chat_adapter
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "deepseek-key")
+    monkeypatch.setenv("DEEPSEEK_MODEL", "deepseek-test-model")
+    monkeypatch.setenv("ZAI_API_KEY", "zai-key")
+    monkeypatch.setenv("ZAI_MODEL", "zai-test-model")
+
+    assert isinstance(get_chat_adapter("deepseek"), OpenAICompatibleMessagesAdapter)
+    assert get_chat_adapter("deepseek").provider == "deepseek"
+    assert get_chat_adapter("zai").provider == "zai"
+    assert isinstance(get_chat_adapter("anthropic"), AnthropicMessagesAdapter)
+
+
+def test_chat_adapter_factory_rejects_unknown_provider():
+    from cgpt_api.chat import get_chat_adapter
+
+    with pytest.raises(HTTPException) as error:
+        get_chat_adapter("unknown-provider")
+    assert error.value.status_code == 400
