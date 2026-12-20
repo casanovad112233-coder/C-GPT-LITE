@@ -19,7 +19,7 @@ class ProviderPreferenceStore(context: Context) {
 
     companion object {
         const val DEFAULT_PROVIDER = "OpenAI"
-        val SUPPORTED_PROVIDERS = setOf("OpenAI", "Gemini", "Claude", "Grok")
+        val SUPPORTED_PROVIDERS = setOf("OpenAI", "Gemini", "Claude", "Grok", "DeepSeek", "Z.AI GLM")
         private const val KEY_PREFERRED_PROVIDER = "preferred_provider"
     }
 }
