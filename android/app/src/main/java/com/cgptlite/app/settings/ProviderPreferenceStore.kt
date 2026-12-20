@@ -8,7 +8,8 @@ class ProviderPreferenceStore(context: Context) {
     )
 
     fun preferredProvider(): String =
-        preferences.getString(KEY_PREFERRED_PROVIDER, DEFAULT_PROVIDER) ?: DEFAULT_PROVIDER
+        preferences.getString(KEY_PREFERRED_PROVIDER, DEFAULT_PROVIDER)
+            ?.takeIf { it in AVAILABLE_PROVIDERS } ?: DEFAULT_PROVIDER
 
     fun setPreferredProvider(provider: String) {
         require(provider in SUPPORTED_PROVIDERS)
@@ -18,8 +19,9 @@ class ProviderPreferenceStore(context: Context) {
     }
 
     companion object {
-        const val DEFAULT_PROVIDER = "OpenAI"
+        const val DEFAULT_PROVIDER = "Claude"
         val SUPPORTED_PROVIDERS = setOf("OpenAI", "Gemini", "Claude", "Grok", "DeepSeek", "Z.AI GLM")
+        private val AVAILABLE_PROVIDERS = setOf("Claude", "DeepSeek", "Z.AI GLM")
         private const val KEY_PREFERRED_PROVIDER = "preferred_provider"
     }
 }
