@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.cgptlite.app.home.KnowledgeNote
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,10 +18,15 @@ data class AiConversationState(
     val error: String? = null,
     val model: String? = null,
     val inputTokens: Int = 0,
-    val outputTokens: Int = 0
+    val outputTokens: Int = 0,
+    val contextNoteTitles: List<String> = emptyList(),
+    val contextWarning: String? = null
 )
 
-class AiConversationViewModel(private val client: AiChatClient) : ViewModel() {
+class AiConversationViewModel(
+    private val client: AiChatClient,
+    private val loadNotes: suspend () -> List<KnowledgeNote>
+) : ViewModel() {
     private val _state = MutableStateFlow(AiConversationState())
     val state: StateFlow<AiConversationState> = _state.asStateFlow()
     private var nextId = 1L
@@ -36,11 +42,18 @@ class AiConversationViewModel(private val client: AiChatClient) : ViewModel() {
         _state.value = _state.value.copy(messages = history, isSending = true, error = null)
         viewModelScope.launch {
             try {
-                val result = client.complete(history.map { AiChatTurn(it.role, it.text) })
+                val notesResult = runCatching { loadNotes() }
+                val selectedNotes = KnowledgeContextRetriever.retrieve(prompt, notesResult.getOrDefault(emptyList()))
+                val result = client.complete(
+                    history.map { AiChatTurn(it.role, it.text) },
+                    knowledge = selectedNotes
+                )
                 _state.value = _state.value.copy(
                     messages = history + AiConversationMessage(nextId++, "assistant", result.answer),
                     isSending = false, error = null, model = result.model,
-                    inputTokens = result.inputTokens, outputTokens = result.outputTokens
+                    inputTokens = result.inputTokens, outputTokens = result.outputTokens,
+                    contextNoteTitles = selectedNotes.map { it.title },
+                    contextWarning = if (notesResult.isFailure) "Saved notes could not be loaded; this answer did not use local Knowledge." else null
                 )
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -61,7 +74,13 @@ class AiConversationViewModelFactory(context: Context) : ViewModelProvider.Facto
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(AiConversationViewModel::class.java)) {
-            return AiConversationViewModel(AiChatClient(BackendConnectionStore(appContext))) as T
+            val repository = com.cgptlite.app.data.LocalWorkspaceRepository(
+                com.cgptlite.app.data.local.LocalWorkspaceDatabase(appContext)
+            )
+            return AiConversationViewModel(
+                AiChatClient(BackendConnectionStore(appContext)),
+                loadNotes = { repository.notes() }
+            ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
