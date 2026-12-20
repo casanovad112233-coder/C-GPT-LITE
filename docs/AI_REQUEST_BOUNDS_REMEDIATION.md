@@ -24,8 +24,15 @@
 
 **Correction:** the client now reads incrementally and stops once the configured response limit is exceeded.
 
+### F-058 — Repository agent instructions described a stale implementation boundary
+
+**Evidence:** `AGENTS.md` still said AI Hub had no provider connection and described only local task workflows, although the current provider branch includes a backend-backed chat panel and three server-side provider adapters. It also named an old remediation branch as the current branch.
+
+**Correction:** the repository instructions now describe the current feature boundary and remove the stale branch-specific instruction. They explicitly retain the shared-token/no-tenant security warning and distinguish workflow state from actual BOT execution.
+
 ## Changed files
 
+- `AGENTS.md`
 - `android/app/src/main/java/com/cgptlite/app/ai/AiChatClient.kt`
 - `android/app/src/main/java/com/cgptlite/app/ai/AiConversationViewModel.kt`
 - `android/app/src/test/java/com/cgptlite/app/ai/AiRequestBoundsTest.kt`
