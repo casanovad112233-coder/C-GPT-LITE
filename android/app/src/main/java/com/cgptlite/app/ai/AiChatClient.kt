@@ -33,12 +33,12 @@ object AiRequestBounds {
         var totalChars = 0
         for (turn in input.asReversed()) {
             if (turn.content.length > MAX_MESSAGE_CHARS) {
-                require(selected.isEmpty()) {
-                    "Each conversation message must be at most $MAX_MESSAGE_CHARS characters."
+                if (selected.isEmpty()) {
+                    throw IllegalArgumentException(
+                        "Each conversation message must be at most $MAX_MESSAGE_CHARS characters."
+                    )
                 }
-                throw IllegalArgumentException(
-                    "Each conversation message must be at most $MAX_MESSAGE_CHARS characters."
-                )
+                break
             }
             if (selected.size >= MAX_MESSAGES || totalChars + turn.content.length > MAX_CONVERSATION_CHARS) {
                 break
