@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+from urllib.parse import urlsplit
 from typing import Literal, Protocol
 
 import httpx
@@ -77,6 +78,16 @@ class AnthropicMessagesAdapter:
     def __init__(self) -> None:
         self.api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
         self.base_url = os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com").rstrip("/")
+        provider_url = urlsplit(self.base_url)
+        if (
+            provider_url.scheme != "https"
+            or not provider_url.hostname
+            or provider_url.username is not None
+            or provider_url.password is not None
+            or provider_url.query
+            or provider_url.fragment
+        ):
+            raise HTTPException(status_code=503, detail="Anthropic base URL must be a valid HTTPS URL without embedded credentials, query, or fragment.")
         self.models = {
             "quick": os.environ.get("ANTHROPIC_MODEL_QUICK", "").strip(),
             "default": os.environ.get("ANTHROPIC_MODEL_DEFAULT", "").strip(),
