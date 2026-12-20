@@ -24,7 +24,8 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun AiConnectionSettings() {
-    val store = remember { BackendConnectionStore(LocalContext.current) }
+    val context = LocalContext.current
+    val store = remember(context) { BackendConnectionStore(context) }
     var url by rememberSaveable { mutableStateOf(store.savedBaseUrl()) }
     var token by remember { mutableStateOf("") }
     var saved by remember { mutableStateOf(store.hasToken()) }

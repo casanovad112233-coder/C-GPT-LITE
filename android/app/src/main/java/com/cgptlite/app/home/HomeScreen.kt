@@ -85,7 +85,7 @@ fun HomeScreen(viewModel: HomeViewModel, conversationViewModel: AiConversationVi
                         Text(if (state.isSaving) "Saving…" else "Save to my workspace")
                     }
                     Text(
-                        "Local workspace only. AI chat is not connected yet; no message is sent to a model.",
+                        "Tasks remain stored locally. AI conversation uses the private backend configured in AI Hub.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
