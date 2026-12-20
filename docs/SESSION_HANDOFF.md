@@ -67,3 +67,14 @@ This section supersedes earlier branch, PR and CI status statements above where 
 4. Add executor leases, ownership and idempotency before background execution.
 5. Implement one real provider-backed conversation only after credential handling, request limits, cancellation, usage accounting, audit and tenant boundaries are defined.
 6. Keep Android workflow integration and BOT execution disabled until API/security contracts are tested.
+
+
+
+## AI conversation foundation — 2026-12-20
+
+- Work branch: `feat/ai-conversation-foundation-p0`, based on `fix/p0-completion`; `main` and existing draft PRs are unchanged.
+- Added a bearer-authenticated `POST /api/v1/chat` endpoint and a server-side Anthropic Messages adapter. Provider credentials and model identifiers are environment-configured on the backend; no provider key is shipped in the Android app.
+- Added bounded request validation, explicit provider configuration readiness, timeout/rate-limit/upstream error mapping, and a Truth Core system instruction against invented evidence or actions.
+- Android client integration and secure connection UI are being implemented as the next slice; do not mark this foundation as a complete application until Android integration and device tests pass.
+- Backend tests for this slice: local isolated tests are reported in the session record; GitHub CI is still required for repository-level verification.
+- Remaining: Android connection/client/UI integration, persistent chat history, Knowledge retrieval, provider live test, tenant isolation, BOT executor, and device/recovery QA.
