@@ -138,14 +138,23 @@ def test_provider_readiness_reflects_server_configuration(tmp_path, monkeypatch)
     client, api, dependency = make_client(tmp_path, monkeypatch)
     headers = {"Authorization": "Bearer test-token"}
     try:
-        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-        monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
+        for prefix in ("ANTHROPIC", "DEEPSEEK", "ZAI"):
+            monkeypatch.delenv(f"{prefix}_API_KEY", raising=False)
+            monkeypatch.delenv(f"{prefix}_MODEL", raising=False)
+            for tier in ("QUICK", "DEFAULT", "COMPLEX"):
+                monkeypatch.delenv(f"{prefix}_MODEL_{tier}", raising=False)
         response = client.get("/api/v1/providers", headers=headers)
         assert response.json()["providers"][2]["status"] == "needs_server_configuration"
-        monkeypatch.setenv("ANTHROPIC_API_KEY", "server-key")
-        monkeypatch.setenv("ANTHROPIC_MODEL", "test-model")
+        assert response.json()["providers"][4]["status"] == "needs_server_configuration"
+        assert response.json()["providers"][5]["status"] == "needs_server_configuration"
+
+        for prefix in ("ANTHROPIC", "DEEPSEEK", "ZAI"):
+            monkeypatch.setenv(f"{prefix}_API_KEY", "server-key")
+            monkeypatch.setenv(f"{prefix}_MODEL", "test-model")
         response = client.get("/api/v1/providers", headers=headers)
         assert response.json()["providers"][2]["status"] == "ready"
+        assert response.json()["providers"][4]["status"] == "ready"
+        assert response.json()["providers"][5]["status"] == "ready"
     finally:
         api.app.dependency_overrides.pop(dependency, None)
 
