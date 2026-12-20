@@ -493,3 +493,42 @@ A previous check-run annotation, documented in Issue #6, explicitly reported an 
 5. Keep physical-device backup/restore and process-restart QA separate from emulator CI.
 
 **No application source code, PR state, billing setting, or deployment was changed. This documentation update advanced only the `fix/p0-completion` branch.**
+
+
+---
+
+## 2026-12-21 — current continuation and provider adapter branch
+
+This section supersedes older source/feature status above where it conflicts. Historical records are retained.
+
+### Git state
+- Integrated source baseline inspected at `aa69bb4b0dc1b17a3c0d7e11ec13ff716c74b4de`, merge commit for PR #9.
+- Android API 26 theme lint correction is on draft PR #12: https://github.com/casanovad112233-coder/C-GPT-LITE/pull/12. It targets `fix/p0-completion`; it has not been merged.
+- DeepSeek and Z.AI GLM adapter implementation is on `feat/deepseek-zai-provider-adapters`, based on the lint-fix branch. A review PR is not yet open at the time of this record.
+- `main` was not modified by this work. No release, deployment, force-push or merge was performed.
+
+### Current provider source scope
+- Anthropic Messages API remains implemented.
+- Added DeepSeek and Z.AI GLM server-side OpenAI-compatible Chat Completions adapters.
+- Android sends the selected provider in `X-CGPT-Provider`; available adapter selections are Claude, DeepSeek and Z.AI GLM. Unsupported OpenAI/Gemini/Grok choices remain disabled.
+- Provider credentials and model IDs are server environment configuration only. No provider secret is included in Android or Git.
+- Provider readiness endpoint reports configured/not-configured status.
+- Added backend contract tests for both adapters, provider selection, missing keys, HTTPS base URL validation and readiness.
+- Existing local lexical retrieval context is sent as untrusted system context to each adapter.
+- Chat history remains session-only; streaming/cancellation, durable persistence, user identity, tenant isolation, budget enforcement and BOT execution are not implemented.
+
+### Verification evidence and limitations
+- On the integrated baseline before the API 26 theme fix, a diagnostic Android build completed Kotlin compilation and APK assembly, then failed `:app:lintDebug` because `android:windowLightNavigationBar` was declared in base `values/` resources while minSdk is 26. The correction moves the attribute to `values-v27/`.
+- Backend test run on the integrated baseline: 25 passed, 1 warning, in an isolated Python 3.12 environment. This does not verify the subsequent provider branch.
+- The provider branch has **NOT RUN / NOT VERIFIED** backend tests, Android compilation/JVM tests, GitHub Actions, emulator instrumentation, or live provider connectivity at the time of this record.
+- No API keys were supplied or accessed. No live calls to Anthropic, DeepSeek or Z.AI were made.
+- The backend remains shared-token and single-user only; do not expose it as a public multi-user service.
+
+### Next actions
+1. Review the provider branch diff and run backend tests plus compileall on the exact branch head.
+2. Run Android lint, assembleDebug and JVM tests on the exact branch head; confirm the API 26 theme lint is resolved.
+3. Add or verify a CI run for the exact provider branch head; do not report tests as passed without result evidence.
+4. Add integration tests for selected-provider header routing and no-secret leakage.
+5. Only after server-side keys are configured by the account owner, run a controlled live provider smoke test with a low-cost bounded request.
+6. Design durable chat history, cancellation/streaming, usage/cost budgets and user/tenant identity before public or multi-user deployment.
+7. Keep BOT execution read-only until tool permissions, approvals, audit, idempotency, ownership and recovery are implemented and tested.
