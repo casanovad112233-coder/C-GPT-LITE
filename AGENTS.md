@@ -12,12 +12,14 @@ Truthfulness, evidence, user control, data integrity, security, and recoverabili
 
 - Android client: Kotlin + Jetpack Compose in `android/app`.
 - Backend: FastAPI prototype in `backend/`; it is not production-ready or safe for public multi-user exposure.
-- Home currently supports local task workflows.
-- AI Hub currently stores a local preferred-provider choice; it does not connect a provider.
-- R&D currently stores local plans with `PLANNED` status; it does not run BOTs.
-- Knowledge currently stores local notes; it does not provide RAG or cloud indexing.
-- Settings supports local theme choice, storage/privacy information, JSON export, and validated local import/restore. Import preview, merge, explicitly confirmed replace, private safety snapshot, and transactional DB restore are implemented; tests are pending execution.
-- Do not describe mocks, plans, UI controls, or queued records as live execution.
+- Home supports local task workflows and a backend-backed AI conversation panel. The chat panel is not durable conversation storage and does not provide streaming.
+- AI Hub stores a local preferred-provider choice and an HTTPS backend connection. The Android backend bearer token is encrypted with Android Keystore; provider API keys remain server-side.
+- The current provider review branch contains Anthropic Claude, DeepSeek, and Z.AI GLM backend adapters. Each requires server-side key/model configuration. Provider connectivity and the latest branch's Android integration remain unverified until tests and controlled live checks pass.
+- R&D stores local mission plans. The backend also has a durable workflow/step state API, but there is no worker, scheduler, or BOT executor; queued workflow state is not execution.
+- Knowledge stores local notes and supplies bounded lexical note context to chat. There is no semantic/vector RAG, document ingestion, or cloud indexing.
+- Settings supports local theme choice, storage/privacy information, JSON export, and validated local import/restore. Import preview, merge, explicitly confirmed replace, private safety snapshot, and transactional DB restore are implemented; test execution remains a separate acceptance gate.
+- Backend authentication still uses one shared bearer token and has no user identity or tenant isolation. Do not expose it as a public multi-user service.
+- Do not describe mocks, plans, UI controls, queued records, or adapter source as verified live execution.
 
 Read `docs/REPOSITORY_STRUCTURE.md`, `docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md`, and `docs/MASTER_AUDIT_AND_APP_TREE.md` before broad architectural changes.
 
@@ -28,6 +30,7 @@ Read `docs/REPOSITORY_STRUCTURE.md`, `docs/FINAL_ACCEPTANCE_AND_REMEDIATION.md`,
   - `AppNavigation.kt`: five-tab navigation and ViewModel wiring.
   - `CgptLiteTheme.kt`: current Compose Material theme entry point.
   - `home/`: Home screen, ViewModel, and workspace models.
+  - `ai/`: backend connection, encrypted token storage, chat client, request bounds, and conversation ViewModel.
   - `workspace/`: R&D and Knowledge screens/ViewModel.
   - `settings/`: AI Hub/Settings screens and provider preference storage.
   - `data/`: repository boundary.
@@ -68,9 +71,9 @@ Never mark a feature VERIFIED merely because code or a test was added. A test th
 
 ## Git and release boundaries
 
-- Current remediation branch: `fix/p0-completion`, based on the complete `audit/fix` application branch. Keep PR #1 Draft/Open.
-- PR #1 targets `main` and must remain Draft/Open unless the user explicitly approves otherwise.
+- Use focused review branches and pull requests for source changes; keep risky or incompletely verified work in Draft.
 - Do not merge, force-push, rewrite history, change `main`, publish a release, or deploy production without explicit approval.
+- Preserve existing PRs and their base/head relationships unless the user explicitly approves retargeting or merging.
 - Prefer small, focused commits with clear messages.
 - Before editing, confirm the latest branch head. After editing, read back changed files and confirm the commit/PR head.
 - Never report a commit, test, deployment, or deletion unless the tool result confirms it.
