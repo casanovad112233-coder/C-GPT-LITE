@@ -107,3 +107,23 @@ This section supersedes earlier branch, PR and CI status statements above where 
 - No provider credentials were accessed or changed. No external provider request was made. The existing Anthropic backend configuration remains the only implemented provider adapter at this point.
 - Official provider documentation was inspected for a future multi-provider slice: [DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion.md) and [Z.AI Chat Completion](https://docs.z.ai/api-reference/llm/chat-completion). These sources confirm OpenAI-compatible chat-completions interfaces; implementation and contract tests are still pending.
 - The backend remains a shared-token, single-user prototype. Do not expose it as a public multi-user service. Live provider connectivity, tenant isolation, durable chat history, streaming/cancellation, BOT runtime, emulator instrumentation, and physical-device QA remain NOT VERIFIED / NOT IMPLEMENTED as appropriate.
+
+
+## 2026-12-21 provider adapter continuation
+
+- Provider branch: `feat/deepseek-zai-provider-adapters`, based on the reviewed AI foundation and Android API 26 lint-fix branch.
+- Added backend adapter selection via the authenticated `X-CGPT-Provider` header. Supported provider IDs on this branch: `anthropic`, `deepseek`, and `zai`.
+- Anthropic continues to use its Messages API. DeepSeek and Z.AI GLM use their official OpenAI-compatible Chat Completions API shapes. Their API keys remain server-side; Android stores only the backend bearer token.
+- Server configuration is environment-only: `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` (or tier-specific model variables) and `ZAI_API_KEY` / `ZAI_MODEL` (or tier-specific model variables). Defaults for the documented HTTPS base URLs are in the adapter. Model IDs are not hard-coded.
+- Added provider readiness reporting, Android provider selection/routing, and tests for adapter request/response mapping, missing credentials, insecure base URLs, routing and readiness.
+- Fixed provider preference fallback: an older unsupported saved selection no longer causes the first chat to target an unavailable adapter; default is Claude, and DeepSeek/Z.AI can be selected.
+- Official docs inspected: [DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion.md) and [Z.AI Chat Completion](https://docs.z.ai/api-reference/llm/chat-completion). These confirm endpoint shapes and bearer authentication.
+- **NOT VERIFIED:** this provider branch has not yet passed backend pytest, Android compilation/JVM tests, GitHub Actions, emulator tests, or live provider requests. No provider API key was supplied or accessed. Do not claim live provider connectivity.
+- Security remains limited by the shared bearer token and absent tenant identity/ownership. No public multi-user deployment is safe. Streaming, durable chat history, cancellation, usage budgets, executor workers, eight BOT roles/runtime, and physical-device QA remain outstanding.
+
+
+### GitHub Actions evidence — 2026-12-21
+- PR #12 (lint fix) head `e691dd02302db4e7b70b6eda7c32dc37f4ef45e2`: Android run [50666043547](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666043547), Backend run [50666043656](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666043656). Both jobs failed before exposing steps; logs were unavailable.
+- PR #13 (provider adapters) latest inspected head before this handoff update: `df011d3d829603364f3c51a21bbb2395c4a98337`: Android run [50666360788](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666360788), Backend run [50666360782](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666360782). Both jobs exposed empty step arrays; logs were unavailable. Exact failure cause is UNKNOWN.
+- No backend or Android test pass is established for the provider branch. Do not rerun repeatedly until runner provisioning is restored or a current diagnostic explains the failure.
+- TinyFish's authenticated GitHub browser inspection could not start because its wallet balance was negative; no browser-side inspection or account changes occurred.

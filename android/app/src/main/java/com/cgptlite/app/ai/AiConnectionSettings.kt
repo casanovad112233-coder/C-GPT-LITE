@@ -58,7 +58,7 @@ fun AiConnectionSettings() {
             }, modifier = Modifier.fillMaxWidth()) { Text("Forget backend connection") }
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            Text("Server setup: CGPT_LITE_API_TOKEN, ANTHROPIC_API_KEY and ANTHROPIC_MODEL (or all three tier model variables). HTTPS required. Private prototype only.",
+            Text("Server setup: CGPT_LITE_API_TOKEN plus one provider key/model: ANTHROPIC_*, DEEPSEEK_* or ZAI_*. HTTPS required. Private prototype only.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
         }
     }

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.cgptlite.app.home.KnowledgeNote
+import com.cgptlite.app.settings.ProviderPreferenceStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +26,8 @@ data class AiConversationState(
 
 class AiConversationViewModel(
     private val client: AiChatClient,
-    private val loadNotes: suspend () -> List<KnowledgeNote>
+    private val loadNotes: suspend () -> List<KnowledgeNote>,
+    private val selectedProvider: () -> String = { "Claude" }
 ) : ViewModel() {
     private val _state = MutableStateFlow(AiConversationState())
     val state: StateFlow<AiConversationState> = _state.asStateFlow()
@@ -52,7 +54,8 @@ class AiConversationViewModel(
                 val selectedNotes = KnowledgeContextRetriever.retrieve(prompt, notesResult.getOrDefault(emptyList()))
                 val result = client.complete(
                     history.map { AiChatTurn(it.role, it.text) },
-                    knowledge = selectedNotes
+                    knowledge = selectedNotes,
+                    provider = selectedProvider()
                 )
                 _state.value = _state.value.copy(
                     messages = history + AiConversationMessage(nextId++, "assistant", result.answer),
@@ -88,7 +91,8 @@ class AiConversationViewModelFactory(context: Context) : ViewModelProvider.Facto
             )
             return AiConversationViewModel(
                 AiChatClient(BackendConnectionStore(appContext)),
-                loadNotes = { repository.notes() }
+                loadNotes = { repository.notes() },
+                selectedProvider = { ProviderPreferenceStore(appContext).preferredProvider() }
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

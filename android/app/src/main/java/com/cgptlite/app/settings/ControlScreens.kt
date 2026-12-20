@@ -49,14 +49,15 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
     val preferences = remember { ProviderPreferenceStore(context) }
     var preferred by remember { mutableStateOf(preferences.preferredProvider()) }
     var saveError by remember { mutableStateOf<String?>(null) }
-    val providers = listOf("OpenAI", "Gemini", "Claude", "Grok")
+    val providers = listOf("OpenAI", "Gemini", "Claude", "Grok", "DeepSeek", "Z.AI GLM")
+    val implementedProviders = setOf("Claude", "DeepSeek", "Z.AI GLM")
 
     Column(
         modifier = modifier.fillMaxSize().padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("AI Hub", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text("Connect the first real model adapter and manage the private backend connection.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Connect your private backend and choose a configured model provider.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         AiConnectionSettings()
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -74,11 +75,11 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
                                     saveError = error.message ?: "Could not save this preference."
                                 }
                             },
-                            enabled = provider == "Claude",
+                            enabled = provider in implementedProviders,
                             modifier = Modifier.testTag("provider_${provider.lowercase()}")
                         )
                         Text(provider, modifier = Modifier.weight(1f))
-                        Text(if (provider == "Claude") "First adapter" else "Not implemented", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (provider in implementedProviders) "Backend adapter" else "Not implemented", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 saveError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
@@ -87,7 +88,7 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Connection status", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("Anthropic Claude is the first implemented adapter. The backend must be configured with its provider key and model. OpenAI, Gemini and Grok remain preferences only and are not connected.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Claude, DeepSeek and Z.AI GLM have backend adapters. Each provider needs its own API key and model configured on the backend. OpenAI, Gemini and Grok remain unavailable.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

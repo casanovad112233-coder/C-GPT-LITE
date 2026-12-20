@@ -80,20 +80,24 @@ def require_auth(authorization: str | None = Header(default=None)) -> None:
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "cgpt-lite-api", "version": APP_VERSION}
 
+def _provider_configured(prefix: str) -> bool:
+    has_key = bool(os.environ.get(f"{prefix}_API_KEY", "").strip())
+    has_model = bool(
+        os.environ.get(f"{prefix}_MODEL", "").strip()
+        or all(os.environ.get(f"{prefix}_MODEL_{tier}", "").strip() for tier in ("QUICK", "DEFAULT", "COMPLEX"))
+    )
+    return has_key and has_model
+
+
 @app.get("/api/v1/providers", dependencies=[Depends(require_auth)])
 def providers() -> dict[str, list[dict[str, str]]]:
-    anthropic_configured = bool(
-        os.environ.get("ANTHROPIC_API_KEY", "").strip()
-        and (
-            os.environ.get("ANTHROPIC_MODEL", "").strip()
-            or all(os.environ.get(f"ANTHROPIC_MODEL_{tier}", "").strip() for tier in ("QUICK", "DEFAULT", "COMPLEX"))
-        )
-    )
     return {"providers": [
         {"id": "openai", "name": "OpenAI", "status": "adapter_pending"},
         {"id": "google", "name": "Google Gemini", "status": "adapter_pending"},
-        {"id": "anthropic", "name": "Anthropic Claude", "status": "ready" if anthropic_configured else "needs_server_configuration"},
+        {"id": "anthropic", "name": "Anthropic Claude", "status": "ready" if _provider_configured("ANTHROPIC") else "needs_server_configuration"},
         {"id": "xai", "name": "xAI Grok", "status": "adapter_pending"},
+        {"id": "deepseek", "name": "DeepSeek", "status": "ready" if _provider_configured("DEEPSEEK") else "needs_server_configuration"},
+        {"id": "zai", "name": "Z.AI GLM", "status": "ready" if _provider_configured("ZAI") else "needs_server_configuration"},
     ]}
 
 @app.post("/api/v1/missions", response_model=Mission, status_code=201, dependencies=[Depends(require_auth)])
