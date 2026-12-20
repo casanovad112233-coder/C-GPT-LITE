@@ -4,13 +4,39 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 data class AiChatTurn(val role: String, val content: String)
 data class AiKnowledgeContext(val title: String, val content: String)
 data class AiChatResult(val answer: String, val model: String, val inputTokens: Int, val outputTokens: Int)
+
+/**
+ * Reads a response without allowing an untrusted peer to allocate an unbounded
+ * response buffer. The limit is measured in bytes, before UTF-8 decoding.
+ */
+internal fun readUtf8Bounded(input: InputStream?, maxBytes: Int = 1_000_000): String {
+    require(maxBytes > 0) { "The response byte limit must be positive." }
+    if (input == null) return ""
+    input.use { stream ->
+        val output = ByteArrayOutputStream(minOf(maxBytes, 8_192))
+        val buffer = ByteArray(8_192)
+        var total = 0
+        while (true) {
+            val count = stream.read(buffer)
+            if (count < 0) break
+            if (count > maxBytes - total) {
+                throw IOException("The backend response was too large.")
+            }
+            output.write(buffer, 0, count)
+            total += count
+        }
+        return String(output.toByteArray(), Charsets.UTF_8)
+    }
+}
 
 /** Calls the C~GPT-LITE API; the provider's API key remains on the server. */
 class AiChatClient(private val connections: BackendConnectionStore) {
@@ -41,8 +67,7 @@ class AiChatClient(private val connections: BackendConnectionStore) {
             http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code = http.responseCode
             val stream = if (code in 200..299) http.inputStream else http.errorStream
-            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-            if (text.length > 1_000_000) throw IOException("The backend response was too large.")
+            val text = readUtf8Bounded(stream)
             if (code !in 200..299) {
                 val detail = runCatching { JSONObject(text).optString("detail") }.getOrNull()
                 throw IOException(detail?.takeIf { it.isNotBlank() } ?: "Backend request failed (HTTP $code).")
