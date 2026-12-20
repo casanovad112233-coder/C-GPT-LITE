@@ -134,6 +134,10 @@ class AnthropicMessagesAdapter:
         if not all(self.models.values()):
             raise HTTPException(status_code=503, detail="Anthropic model configuration is missing. Set ANTHROPIC_MODEL or all tier model variables.")
 
+    @staticmethod
+    def _system_prompt(context: list[KnowledgeContext]) -> str:
+        return _knowledge_system_prompt(context)
+
     async def complete(self, payload: ChatRequest) -> ChatResponse:
         model = self.models[payload.tier]
         body = {
