@@ -39,10 +39,16 @@ class AiConversationViewModel(
             return
         }
         val history = _state.value.messages.takeLast(30) + AiConversationMessage(nextId++, "user", prompt)
-        _state.value = _state.value.copy(messages = history, isSending = true, error = null)
+        _state.value = _state.value.copy(messages = history, isSending = true, error = null, contextNoteTitles = emptyList(), contextWarning = null)
         viewModelScope.launch {
             try {
-                val notesResult = runCatching { loadNotes() }
+                val notesResult = try {
+                    Result.success(loadNotes())
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    Result.failure(failure)
+                }
                 val selectedNotes = KnowledgeContextRetriever.retrieve(prompt, notesResult.getOrDefault(emptyList()))
                 val result = client.complete(
                     history.map { AiChatTurn(it.role, it.text) },
@@ -58,8 +64,11 @@ class AiConversationViewModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                _state.value = _state.value.copy(isSending = false,
-                    error = failure.message ?: "The AI request failed. Your message remains in this session.")
+                _state.value = _state.value.copy(
+                    messages = history.dropLast(1),
+                    isSending = false,
+                    error = failure.message ?: "The AI request failed. Your draft is still available to retry."
+                )
             }
         }
     }
