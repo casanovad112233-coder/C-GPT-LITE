@@ -70,12 +70,12 @@ cd backend
 python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements-dev.txt
-$env:CGPT_LITE_API_TOKEN='replace-with-a-long-random-secret'
-$env:ANTHROPIC_API_KEY='your-server-side-key'
-$env:ANTHROPIC_MODEL='your-account-model-id'
+export CGPT_LITE_API_TOKEN='replace-with-a-long-random-secret'
+export ANTHROPIC_API_KEY='your-server-side-key'
+export ANTHROPIC_MODEL='your-account-model-id'
 # Optional alternative providers (never place these keys in Android or Git):
-# $env:DEEPSEEK_API_KEY='...'; $env:DEEPSEEK_MODEL='...'
-# $env:ZAI_API_KEY='...'; $env:ZAI_MODEL='...'
+# export DEEPSEEK_API_KEY='...'; export DEEPSEEK_MODEL='...'
+# export ZAI_API_KEY='...'; export ZAI_MODEL='...'
 uvicorn cgpt_api.main:app --host 127.0.0.1 --port 8000
 ```
 
