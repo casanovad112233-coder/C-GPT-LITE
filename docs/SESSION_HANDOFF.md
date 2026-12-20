@@ -120,3 +120,10 @@ This section supersedes earlier branch, PR and CI status statements above where 
 - Official docs inspected: [DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion.md) and [Z.AI Chat Completion](https://docs.z.ai/api-reference/llm/chat-completion). These confirm endpoint shapes and bearer authentication.
 - **NOT VERIFIED:** this provider branch has not yet passed backend pytest, Android compilation/JVM tests, GitHub Actions, emulator tests, or live provider requests. No provider API key was supplied or accessed. Do not claim live provider connectivity.
 - Security remains limited by the shared bearer token and absent tenant identity/ownership. No public multi-user deployment is safe. Streaming, durable chat history, cancellation, usage budgets, executor workers, eight BOT roles/runtime, and physical-device QA remain outstanding.
+
+
+### GitHub Actions evidence — 2026-12-21
+- PR #12 (lint fix) head `e691dd02302db4e7b70b6eda7c32dc37f4ef45e2`: Android run [50666043547](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666043547), Backend run [50666043656](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666043656). Both jobs failed before exposing steps; logs were unavailable.
+- PR #13 (provider adapters) latest inspected head before this handoff update: `df011d3d829603364f3c51a21bbb2395c4a98337`: Android run [50666360788](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666360788), Backend run [50666360782](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666360782). Both jobs exposed empty step arrays; logs were unavailable. Exact failure cause is UNKNOWN.
+- No backend or Android test pass is established for the provider branch. Do not rerun repeatedly until runner provisioning is restored or a current diagnostic explains the failure.
+- TinyFish's authenticated GitHub browser inspection could not start because its wallet balance was negative; no browser-side inspection or account changes occurred.
