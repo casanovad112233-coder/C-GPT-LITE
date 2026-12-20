@@ -17,7 +17,8 @@ class AiChatClient(private val connections: BackendConnectionStore) {
     suspend fun complete(
         messages: List<AiChatTurn>,
         tier: String = "default",
-        knowledge: List<AiKnowledgeContext> = emptyList()
+        knowledge: List<AiKnowledgeContext> = emptyList(),
+        provider: String = "Claude"
     ): AiChatResult = withContext(Dispatchers.IO) {
         require(messages.isNotEmpty() && messages.size <= 32) { "Conversation is too long. Start a new chat." }
         val connection = connections.current()
@@ -38,6 +39,12 @@ class AiChatClient(private val connections: BackendConnectionStore) {
             http.setRequestProperty("Authorization", "Bearer ${connection.bearerToken}")
             http.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             http.setRequestProperty("Accept", "application/json")
+            http.setRequestProperty("X-CGPT-Provider", when (provider) {
+                "Claude" -> "anthropic"
+                "DeepSeek" -> "deepseek"
+                "Z.AI GLM" -> "zai"
+                else -> throw IOException("This AI provider is not implemented yet.")
+            })
             http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code = http.responseCode
             val stream = if (code in 200..299) http.inputStream else http.errorStream
