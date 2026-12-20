@@ -52,16 +52,17 @@ class AiConversationViewModel(
                     Result.failure(failure)
                 }
                 val selectedNotes = KnowledgeContextRetriever.retrieve(prompt, notesResult.getOrDefault(emptyList()))
+                val requestKnowledge = AiRequestBounds.knowledge(selectedNotes)
                 val result = client.complete(
                     history.map { AiChatTurn(it.role, it.text) },
-                    knowledge = selectedNotes,
+                    knowledge = requestKnowledge,
                     provider = selectedProvider()
                 )
                 _state.value = _state.value.copy(
                     messages = history + AiConversationMessage(nextId++, "assistant", result.answer),
                     isSending = false, error = null, model = result.model,
                     inputTokens = result.inputTokens, outputTokens = result.outputTokens,
-                    contextNoteTitles = selectedNotes.map { it.title },
+                    contextNoteTitles = requestKnowledge.map { it.title },
                     contextWarning = if (notesResult.isFailure) "Saved notes could not be loaded; this answer did not use local Knowledge." else null
                 )
             } catch (cancelled: CancellationException) {
