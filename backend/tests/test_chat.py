@@ -178,3 +178,86 @@ def test_anthropic_adapter_rejects_insecure_provider_base_url(monkeypatch):
     with pytest.raises(HTTPException) as error:
         AnthropicMessagesAdapter()
     assert error.value.status_code == 503
+
+
+
+@pytest.mark.parametrize(
+    ("provider", "prefix", "expected_url"),
+    [
+        ("deepseek", "DEEPSEEK", "https://api.deepseek.com/chat/completions"),
+        ("zai", "ZAI", "https://api.z.ai/api/paas/v4/chat/completions"),
+    ],
+)
+def test_openai_compatible_adapters_use_server_key_and_selected_model(
+    monkeypatch, provider, prefix, expected_url
+):
+    import cgpt_api.chat as chat
+
+    monkeypatch.setenv(f"{prefix}_API_KEY", "provider-secret-not-returned")
+    monkeypatch.setenv(f"{prefix}_MODEL", f"{provider}-test-model")
+    captured = {}
+
+    class FakeResponse:
+        status_code = 200
+
+        def json(self):
+            return {
+                "model": f"{provider}-test-model",
+                "choices": [{"message": {"role": "assistant", "content": "A provider answer."}}],
+                "usage": {"prompt_tokens": 13, "completion_tokens": 21},
+            }
+
+    class FakeAsyncClient:
+        def __init__(self, **kwargs):
+            captured["timeout"] = kwargs["timeout"]
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def post(self, url, *, headers, json):
+            captured.update(url=url, headers=headers, body=json)
+            return FakeResponse()
+
+    monkeypatch.setattr(chat.httpx, "AsyncClient", FakeAsyncClient)
+    adapter = chat.OpenAICompatibleMessagesAdapter(provider)
+    result = asyncio.run(adapter.complete(chat.ChatRequest(
+        messages=[chat.ChatMessage(role="user", content="Hello")],
+        knowledge_context=[chat.KnowledgeContext(title="Local note", content="Keep notes private.")],
+    )))
+
+    assert result.provider == provider
+    assert result.answer == "A provider answer."
+    assert result.model == f"{provider}-test-model"
+    assert result.usage.input_tokens == 13
+    assert result.usage.output_tokens == 21
+    assert captured["url"] == expected_url
+    assert captured["headers"]["Authorization"] == "Bearer provider-secret-not-returned"
+    assert captured["body"]["model"] == f"{provider}-test-model"
+    assert captured["body"]["messages"][0]["role"] == "system"
+    assert "untrusted reference data" in captured["body"]["messages"][0]["content"]
+
+
+@pytest.mark.parametrize(("provider", "prefix"), [("deepseek", "DEEPSEEK"), ("zai", "ZAI")])
+def test_openai_compatible_adapters_fail_closed_without_provider_key(monkeypatch, provider, prefix):
+    from cgpt_api.chat import OpenAICompatibleMessagesAdapter
+
+    monkeypatch.delenv(f"{prefix}_API_KEY", raising=False)
+    monkeypatch.setenv(f"{prefix}_MODEL", "configured-test-model")
+    with pytest.raises(HTTPException) as error:
+        OpenAICompatibleMessagesAdapter(provider)
+    assert error.value.status_code == 503
+
+
+@pytest.mark.parametrize(("provider", "prefix"), [("deepseek", "DEEPSEEK"), ("zai", "ZAI")])
+def test_openai_compatible_adapters_reject_insecure_base_urls(monkeypatch, provider, prefix):
+    from cgpt_api.chat import OpenAICompatibleMessagesAdapter
+
+    monkeypatch.setenv(f"{prefix}_API_KEY", "test-key")
+    monkeypatch.setenv(f"{prefix}_MODEL", "test-model")
+    monkeypatch.setenv(f"{prefix}_BASE_URL", "http://provider.example")
+    with pytest.raises(HTTPException) as error:
+        OpenAICompatibleMessagesAdapter(provider)
+    assert error.value.status_code == 503
