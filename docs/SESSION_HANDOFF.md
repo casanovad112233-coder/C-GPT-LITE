@@ -90,3 +90,6 @@ This section supersedes earlier branch, PR and CI status statements above where 
 - GitHub Actions still cannot start jobs: latest runs 50578037397 (Android) and 50578037300 (Backend) both have runner_id=0, blank runner_name, zero steps. A rerun attempt did not resolve this. No Android compilation, backend CI, emulator test, or live provider test has been verified.
 - Remaining critical gaps: durable chat history, streaming/cancel/retry, live backend/provider readiness check, real workflow worker with explicit approval and bounded tools, per-user auth/tenant isolation, semantic/vector RAG, multi-provider adapters, accessibility/performance and device QA.
 - Do not describe this as superintelligence or a production-ready autonomous agent. It is an early AI workbench vertical slice pending runtime verification and infrastructure.
+
+- Provider base URL is now validated as HTTPS with no embedded credentials/query/fragment; a regression test rejects HTTP provider endpoints.
+- Failed AI requests now remove the unanswered prompt from session history while retaining the Compose draft for retry; Knowledge-load cancellation is rethrown rather than swallowed.
