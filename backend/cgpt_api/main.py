@@ -12,9 +12,10 @@ from uuid import uuid4
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 
+from cgpt_api.chat import router as chat_router
 from cgpt_api.workflows import init_workflow_db, router as workflow_router
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
 DB_PATH = Path(os.environ.get("CGPT_LITE_DB", "./cgpt_lite.db"))
 API_TOKEN = os.environ.get("CGPT_LITE_API_TOKEN", "")
 DEFAULT_MISSION_PAGE_SIZE = 20
@@ -81,10 +82,17 @@ def health() -> dict[str, str]:
 
 @app.get("/api/v1/providers", dependencies=[Depends(require_auth)])
 def providers() -> dict[str, list[dict[str, str]]]:
+    anthropic_configured = bool(
+        os.environ.get("ANTHROPIC_API_KEY", "").strip()
+        and (
+            os.environ.get("ANTHROPIC_MODEL", "").strip()
+            or all(os.environ.get(f"ANTHROPIC_MODEL_{tier}", "").strip() for tier in ("QUICK", "DEFAULT", "COMPLEX"))
+        )
+    )
     return {"providers": [
         {"id": "openai", "name": "OpenAI", "status": "adapter_pending"},
         {"id": "google", "name": "Google Gemini", "status": "adapter_pending"},
-        {"id": "anthropic", "name": "Anthropic Claude", "status": "adapter_pending"},
+        {"id": "anthropic", "name": "Anthropic Claude", "status": "ready" if anthropic_configured else "needs_server_configuration"},
         {"id": "xai", "name": "xAI Grok", "status": "adapter_pending"},
     ]}
 
@@ -110,5 +118,6 @@ def list_missions(
     return [Mission(**dict(row)) for row in rows]
 
 
-# Workflow endpoints inherit the same fail-closed bearer authentication as the API.
+# Chat and workflow endpoints inherit the same fail-closed bearer authentication.
+app.include_router(chat_router, dependencies=[Depends(require_auth)])
 app.include_router(workflow_router, dependencies=[Depends(require_auth)])

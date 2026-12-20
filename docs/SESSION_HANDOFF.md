@@ -67,3 +67,29 @@ This section supersedes earlier branch, PR and CI status statements above where 
 4. Add executor leases, ownership and idempotency before background execution.
 5. Implement one real provider-backed conversation only after credential handling, request limits, cancellation, usage accounting, audit and tenant boundaries are defined.
 6. Keep Android workflow integration and BOT execution disabled until API/security contracts are tested.
+
+
+
+## AI conversation foundation — 2026-12-20
+
+- Work branch: `feat/ai-conversation-foundation-p0`, based on `fix/p0-completion`; `main` and existing draft PRs are unchanged.
+- Added a bearer-authenticated `POST /api/v1/chat` endpoint and a server-side Anthropic Messages adapter. Provider credentials and model identifiers are environment-configured on the backend; no provider key is shipped in the Android app.
+- Added bounded request validation, explicit provider configuration readiness, timeout/rate-limit/upstream error mapping, and a Truth Core system instruction against invented evidence or actions.
+- Android Home conversation panel, AI Hub HTTPS backend settings, Android Keystore token encryption, and authenticated API client have been added. Android compilation/device tests and live backend/provider connectivity are still NOT VERIFIED.
+- Backend tests for this slice: local isolated tests are reported in the session record; GitHub CI is still required for repository-level verification.
+- Remaining: Android connection/client/UI integration, persistent chat history, Knowledge retrieval, provider live test, tenant isolation, BOT executor, and device/recovery QA.
+
+
+### Integrated AI and Knowledge work — 2026-12-20
+- Feature branch `feat/ai-conversation-foundation-p0`; draft PR #9 targets `fix/p0-completion`. No merge or main-branch changes.
+- Android Home conversation sends requests through the authenticated FastAPI backend. Backend uses Anthropic Messages API with server-side `ANTHROPIC_API_KEY` and environment-configured model IDs.
+- Android backend bearer token is encrypted at rest with AES-GCM and Android Keystore. HTTPS-only connection URL validation is in place; client redirects are disabled to avoid forwarding auth headers.
+- Added bounded local lexical retrieval from SQLite Knowledge notes (max five, max 4,000 chars each) and backend context validation (max 12,000 aggregate chars). UI lists note titles used. Notes are framed as untrusted reference material.
+- Unsupported OpenAI/Gemini/Grok provider choices are disabled in AI Hub; Anthropic remains the first adapter.
+- Added backend Knowledge-context tests and Android retrieval unit tests.
+- GitHub Actions still cannot start jobs: latest runs 50578037397 (Android) and 50578037300 (Backend) both have runner_id=0, blank runner_name, zero steps. A rerun attempt did not resolve this. No Android compilation, backend CI, emulator test, or live provider test has been verified.
+- Remaining critical gaps: durable chat history, streaming/cancel/retry, live backend/provider readiness check, real workflow worker with explicit approval and bounded tools, per-user auth/tenant isolation, semantic/vector RAG, multi-provider adapters, accessibility/performance and device QA.
+- Do not describe this as superintelligence or a production-ready autonomous agent. It is an early AI workbench vertical slice pending runtime verification and infrastructure.
+
+- Provider base URL is now validated as HTTPS with no embedded credentials/query/fragment; a regression test rejects HTTP provider endpoints.
+- Failed AI requests now remove the unanswered prompt from session history while retaining the Compose draft for retry; Knowledge-load cancellation is rethrown rather than swallowed.

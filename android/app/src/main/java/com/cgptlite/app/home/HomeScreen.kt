@@ -33,9 +33,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.cgptlite.app.ai.AiConversationPanel
+import com.cgptlite.app.ai.AiConversationViewModel
 
 @Composable
-fun HomeScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
+fun HomeScreen(viewModel: HomeViewModel, conversationViewModel: AiConversationViewModel, modifier: Modifier = Modifier) {
     var draft by rememberSaveable { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<HomeTask?>(null) }
     val state by viewModel.state.collectAsState()
@@ -54,6 +56,7 @@ fun HomeScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
                 Text("Your daily workspace", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        item { AiConversationPanel(conversationViewModel) }
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -82,7 +85,7 @@ fun HomeScreen(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
                         Text(if (state.isSaving) "Saving…" else "Save to my workspace")
                     }
                     Text(
-                        "Local workspace only. AI chat is not connected yet; no message is sent to a model.",
+                        "Tasks remain stored locally. AI conversation uses the private backend configured in AI Hub.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
