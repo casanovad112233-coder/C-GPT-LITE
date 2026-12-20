@@ -74,6 +74,7 @@ fun AiHubScreen(modifier: Modifier = Modifier) {
                                     saveError = error.message ?: "Could not save this preference."
                                 }
                             },
+                            enabled = provider == "Claude",
                             modifier = Modifier.testTag("provider_${provider.lowercase()}")
                         )
                         Text(provider, modifier = Modifier.weight(1f))
