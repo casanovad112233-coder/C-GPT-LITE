@@ -137,3 +137,7 @@ This section supersedes earlier branch, PR and CI status statements above where 
 - **NOT RUN:** backend pytest, Android tests/build, emulator/device QA. GitHub Actions currently fails before runner assignment (runner_id=0, no steps), and the connected desktop device is offline. Do not describe this test fix as runtime-verified.
 - Next: restore a runnable test environment; run `cd backend && PYTHONPATH=. pytest -q`; then continue WP-01 acceptance work (streaming, cancellation, durable conversation history and retry) before treating AI chat as complete.
 - Release boundaries: keep `main` unchanged; do not merge draft PRs, expose the shared-token backend publicly, or enable BOT execution.
+
+- Finding F-060 (confirmed): `MainNavigationTest` asserted obsolete AI Hub copy ("Provider preferences and connection readiness.") that is absent from the current screen. Updated it to assert the existing "Secure backend connection" heading.
+- Finding F-061 (confirmed): the same Compose test attempted to select Gemini even though AI Hub deliberately disables providers without adapters. Updated the persistence test to select the implemented DeepSeek adapter instead.
+- The updated Compose test file was read back from the branch. These are source/test consistency corrections only; Compose instrumentation remains **NOT RUN** because GitHub Actions cannot obtain a runner and the connected desktop is offline.
