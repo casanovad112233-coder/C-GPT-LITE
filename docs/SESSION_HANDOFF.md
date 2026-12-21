@@ -127,3 +127,13 @@ This section supersedes earlier branch, PR and CI status statements above where 
 - PR #13 (provider adapters) latest inspected head before this handoff update: `df011d3d829603364f3c51a21bbb2395c4a98337`: Android run [50666360788](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666360788), Backend run [50666360782](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666360782). Both jobs exposed empty step arrays; logs were unavailable. Exact failure cause is UNKNOWN.
 - No backend or Android test pass is established for the provider branch. Do not rerun repeatedly until runner provisioning is restored or a current diagnostic explains the failure.
 - TinyFish's authenticated GitHub browser inspection could not start because its wallet balance was negative; no browser-side inspection or account changes occurred.
+
+## 2026-12-21 provider registry test correction
+
+- Continuation branch: `fix/provider-registry-test-sync`, created from PR #14 head `5e3387dd242c300e5721cf49b1648f06cfe0e6b5`; PR #14 and all earlier draft PRs remain unchanged.
+- Finding F-059 (confirmed): `backend/cgpt_api/main.py` returns six provider catalog entries (OpenAI, Google Gemini, Anthropic, xAI, DeepSeek, Z.AI GLM), while `backend/tests/test_api.py::test_providers_requires_bearer_token` still expected four. This assertion would fail once Backend CI reaches pytest.
+- Fix: the test now asserts the exact six provider IDs in API order. This checks the public registry contract without depending on machine-specific provider credentials.
+- GitHub commit: `e1ba439ac727670c3ac6a8ef4afd6fb20929b2c9`. The updated test file was read back from the branch; the new assertion is present.
+- **NOT RUN:** backend pytest, Android tests/build, emulator/device QA. GitHub Actions currently fails before runner assignment (runner_id=0, no steps), and the connected desktop device is offline. Do not describe this test fix as runtime-verified.
+- Next: restore a runnable test environment; run `cd backend && PYTHONPATH=. pytest -q`; then continue WP-01 acceptance work (streaming, cancellation, durable conversation history and retry) before treating AI chat as complete.
+- Release boundaries: keep `main` unchanged; do not merge draft PRs, expose the shared-token backend publicly, or enable BOT execution.
