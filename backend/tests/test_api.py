@@ -27,7 +27,10 @@ def test_providers_requires_bearer_token(tmp_path, monkeypatch):
     assert client.get("/api/v1/providers").status_code == 401
     response = client.get("/api/v1/providers", headers={"Authorization": "Bearer test-token"})
     assert response.status_code == 200
-    assert len(response.json()["providers"]) == 4
+    provider_list = response.json()["providers"]
+    assert [provider["id"] for provider in provider_list] == [
+        "openai", "google", "anthropic", "xai", "deepseek", "zai"
+    ]
 
 
 def test_mission_create_and_list(tmp_path, monkeypatch):
