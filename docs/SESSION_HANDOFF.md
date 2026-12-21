@@ -141,3 +141,16 @@ This section supersedes earlier branch, PR and CI status statements above where 
 - Finding F-060 (confirmed): `MainNavigationTest` asserted obsolete AI Hub copy ("Provider preferences and connection readiness.") that is absent from the current screen. Updated it to assert the existing "Secure backend connection" heading.
 - Finding F-061 (confirmed): the same Compose test attempted to select Gemini even though AI Hub deliberately disables providers without adapters. Updated the persistence test to select the implemented DeepSeek adapter instead.
 - The updated Compose test file was read back from the branch. These are source/test consistency corrections only; Compose instrumentation remains **NOT RUN** because GitHub Actions cannot obtain a runner and the connected desktop is offline.
+
+
+## 2026-12-22 Actions billing annotation reconfirmed
+
+- Inspection time: 2026-12-22 05:52 Asia/Dhaka. No workflow was dispatched or rerun.
+- Newest jobs on `fix/provider-registry-test-sync` @ `d9ac9f07cff0727ead47ea29e772a6f0f14c7562`:
+  - Backend CI run [50845117947](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50845117947), job `156927209806`: `runner_id` 0, empty runner name, zero steps, log download HTTP 404.
+  - Android CI run [50845117886](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50845117886), job `156927208551`: same runner and step facts, log download HTTP 404.
+- Check-run annotations on both jobs, read directly on 2026-12-22: "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings".
+- This supersedes the earlier 2026-12-21 note that the exact cause of the then-latest empty-step jobs was UNKNOWN. The verified cause of these jobs is the billing/spending-limit annotation. It is not an application defect.
+- Actions permissions remain `enabled: true` and `allowed_actions: all`. `GET /users/casanovad112233-coder/settings/billing/actions` still returns HTTP 403 to this integration, so the sub-cause (failed payment, spending limit, or exhausted included minutes) remains UNKNOWN / BLOCKED.
+- **NOT RUN:** backend pytest, Android build, JVM tests, emulator instrumentation and device QA. Do not rerun workflows until the account owner changes billing or the spending limit.
+- The same evidence is recorded in section 15 of `docs/PROJECT_HANDOFF.md` on `docs/authoritative-project-handoff`.
