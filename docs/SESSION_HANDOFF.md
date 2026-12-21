@@ -127,3 +127,30 @@ This section supersedes earlier branch, PR and CI status statements above where 
 - PR #13 (provider adapters) latest inspected head before this handoff update: `df011d3d829603364f3c51a21bbb2395c4a98337`: Android run [50666360788](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666360788), Backend run [50666360782](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50666360782). Both jobs exposed empty step arrays; logs were unavailable. Exact failure cause is UNKNOWN.
 - No backend or Android test pass is established for the provider branch. Do not rerun repeatedly until runner provisioning is restored or a current diagnostic explains the failure.
 - TinyFish's authenticated GitHub browser inspection could not start because its wallet balance was negative; no browser-side inspection or account changes occurred.
+
+## 2026-12-21 provider registry test correction
+
+- Continuation branch: `fix/provider-registry-test-sync`, created from PR #14 head `5e3387dd242c300e5721cf49b1648f06cfe0e6b5`; PR #14 and all earlier draft PRs remain unchanged.
+- Finding F-059 (confirmed): `backend/cgpt_api/main.py` returns six provider catalog entries (OpenAI, Google Gemini, Anthropic, xAI, DeepSeek, Z.AI GLM), while `backend/tests/test_api.py::test_providers_requires_bearer_token` still expected four. This assertion would fail once Backend CI reaches pytest.
+- Fix: the test now asserts the exact six provider IDs in API order. This checks the public registry contract without depending on machine-specific provider credentials.
+- GitHub commit: `e1ba439ac727670c3ac6a8ef4afd6fb20929b2c9`. The updated test file was read back from the branch; the new assertion is present.
+- **NOT RUN:** backend pytest, Android tests/build, emulator/device QA. GitHub Actions currently fails before runner assignment (runner_id=0, no steps), and the connected desktop device is offline. Do not describe this test fix as runtime-verified.
+- Next: restore a runnable test environment; run `cd backend && PYTHONPATH=. pytest -q`; then continue WP-01 acceptance work (streaming, cancellation, durable conversation history and retry) before treating AI chat as complete.
+- Release boundaries: keep `main` unchanged; do not merge draft PRs, expose the shared-token backend publicly, or enable BOT execution.
+
+- Finding F-060 (confirmed): `MainNavigationTest` asserted obsolete AI Hub copy ("Provider preferences and connection readiness.") that is absent from the current screen. Updated it to assert the existing "Secure backend connection" heading.
+- Finding F-061 (confirmed): the same Compose test attempted to select Gemini even though AI Hub deliberately disables providers without adapters. Updated the persistence test to select the implemented DeepSeek adapter instead.
+- The updated Compose test file was read back from the branch. These are source/test consistency corrections only; Compose instrumentation remains **NOT RUN** because GitHub Actions cannot obtain a runner and the connected desktop is offline.
+
+
+## 2026-12-22 Actions billing annotation reconfirmed
+
+- Inspection time: 2026-12-22 05:52 Asia/Dhaka. No workflow was dispatched or rerun.
+- Newest jobs on `fix/provider-registry-test-sync` @ `d9ac9f07cff0727ead47ea29e772a6f0f14c7562`:
+  - Backend CI run [50845117947](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50845117947), job `156927209806`: `runner_id` 0, empty runner name, zero steps, log download HTTP 404.
+  - Android CI run [50845117886](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50845117886), job `156927208551`: same runner and step facts, log download HTTP 404.
+- Check-run annotations on both jobs, read directly on 2026-12-22: "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings".
+- This supersedes the earlier 2026-12-21 note that the exact cause of the then-latest empty-step jobs was UNKNOWN. The verified cause of these jobs is the billing/spending-limit annotation. It is not an application defect.
+- Actions permissions remain `enabled: true` and `allowed_actions: all`. `GET /users/casanovad112233-coder/settings/billing/actions` still returns HTTP 403 to this integration, so the sub-cause (failed payment, spending limit, or exhausted included minutes) remains UNKNOWN / BLOCKED.
+- **NOT RUN:** backend pytest, Android build, JVM tests, emulator instrumentation and device QA. Do not rerun workflows until the account owner changes billing or the spending limit.
+- The same evidence is recorded in section 15 of `docs/PROJECT_HANDOFF.md` on `docs/authoritative-project-handoff`.

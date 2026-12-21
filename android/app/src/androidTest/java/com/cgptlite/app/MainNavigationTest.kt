@@ -20,7 +20,7 @@ class MainNavigationTest {
     @Test
     fun allFiveNavigationDestinationsOpen() {
         composeRule.onNodeWithTag("nav_ai_hub").performClick()
-        composeRule.onNodeWithText("Provider preferences and connection readiness.").assertIsDisplayed()
+        composeRule.onNodeWithText("Secure backend connection").assertIsDisplayed()
 
         composeRule.onNodeWithTag("nav_r_and_d").performClick()
         composeRule.onNodeWithText("R&D Laboratory").assertIsDisplayed()
@@ -40,11 +40,11 @@ class MainNavigationTest {
     @Test
     fun preferredProviderSelectionIsSavedLocally() {
         composeRule.onNodeWithTag("nav_ai_hub").performClick()
-        composeRule.onNodeWithTag("provider_gemini").performClick()
-        composeRule.onNodeWithTag("provider_gemini").assertIsSelected()
+        composeRule.onNodeWithTag("provider_deepseek").performClick()
+        composeRule.onNodeWithTag("provider_deepseek").assertIsSelected()
         composeRule.onNodeWithTag("nav_settings").performClick()
         composeRule.onNodeWithTag("nav_ai_hub").performClick()
-        composeRule.onNodeWithTag("provider_gemini").assertIsSelected()
+        composeRule.onNodeWithTag("provider_deepseek").assertIsSelected()
     }
 
     @Test
