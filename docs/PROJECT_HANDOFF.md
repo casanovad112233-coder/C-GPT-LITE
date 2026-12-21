@@ -1,12 +1,11 @@
 # C~GPT-LITE — Authoritative Project Handoff
 
 **Record type:** Canonical engineering handoff and continuation contract  
-**Last reconciled:** 2026-12-19 21:24 (Asia/Dhaka)  
+**Last reconciled:** 2026-12-22 05:52 Asia/Dhaka — **section 15 supersedes earlier status where they conflict.**  
 **Repository:** `casanovad112233-coder/C-GPT-LITE` (private)  
 **Handoff branch:** `docs/authoritative-project-handoff`  
-**Current source branch head:** `fix/p0-completion` @ `37dce52eb1d15b3f5abd82fc7c1601f5461b1c1c`  
-**Current PR for source baseline:** [PR #4](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/4), open, not draft, base `main`  
-**Default branch:** `main`; no merge or release authorized by this handoff.
+**2026-12-19 snapshot, superseded by section 15:** source head then recorded as `fix/p0-completion` @ `37dce52eb1d15b3f5abd82fc7c1601f5461b1c1c`; PR #4 was open.  
+**Default branch:** `main`; no merge or release is authorized by this handoff.
 
 > This file is the canonical continuation record for future engineering sessions. It is evidence-based and intentionally separates implemented source from executed tests and verified behavior. Update this document whenever branch state, architecture, acceptance, test evidence, blockers, or decisions materially change.
 
@@ -399,3 +398,46 @@ Known inconsistencies at the inspected baseline:
 - New push-triggered Actions runs for source commit `37dce52eb1d15b3f5abd82fc7c1601f5461b1c1c` failed: Android run [50541497182](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50541497182) and Backend run [50541497198](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50541497198). Job metadata did not provide step results; no build or test pass is established. The previously verified billing/spending-limit runner blocker remains unresolved. Do not dispatch or rerun until the account owner confirms the billing/spending limit is fixed.
 
 **Merge boundary:** conflict/history reconciliation happened only on the feature and documentation branches. PR #4 and PR #5 have not been merged into their base branches. No release or deployment occurred.
+
+
+## 15. Latest GitHub reconciliation — 2026-12-22 05:52 Asia/Dhaka
+
+**This section supersedes sections 3, 6, 11, 12 and 14 where they conflict.** Those sections remain the historical record of the 2026-12-19 inspection. They are not the current branch, pull-request or CI state.
+
+### Highest-priority blocker — VERIFIED, not an application defect
+
+Issue [#6](https://github.com/casanovad112233-coder/C-GPT-LITE/issues/6) is still the only open issue. On 2026-12-22 the Actions REST API was read again for the newest completed jobs. No workflow was dispatched or rerun. Both jobs still fail before any runner step.
+
+| Workflow | Run | Job | Head | runner_id | runner_name | steps | logs |
+|---|---|---|---|---|---|---|---|
+| Backend CI | [50845117947](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50845117947) | `156927209806` | `d9ac9f07cff0727ead47ea29e772a6f0f14c7562` | 0 | empty | 0 | HTTP 404 |
+| Android CI | [50845117886](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50845117886) | `156927208551` | same | 0 | empty | 0 | HTTP 404 |
+
+Jobs were created and completed at 2026-12-21T16:22:33Z–16:22:36Z. Check-run annotations on both job IDs, read on 2026-12-22, return this exact message:
+
+> The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+
+The same annotation is still present on the 2026-12-19 jobs `155521982878` and `155136703907`. Issue #6's earlier statement that the 2026-12-20 empty-step failures had an UNKNOWN cause is superseded for these 2026-12-21 jobs. The cause is the billing/spending-limit annotation, not Android or Python source.
+
+Corroboration read in this session:
+
+- Repository Actions permissions: `enabled: true`, `allowed_actions: all`. This is not an Actions-disabled or allowed-actions policy failure.
+- `GET /users/casanovad112233-coder/settings/billing/actions` returned HTTP 403 `Resource not accessible by integration`. The annotation does not distinguish a failed payment, a spending limit of zero, or exhausted included minutes. That sub-cause remains **UNKNOWN / BLOCKED**.
+- The newest successful workflow run is still Backend CI [50177310558](https://github.com/casanovad112233-coder/C-GPT-LITE/actions/runs/50177310558) on `audit/fix` @ `1ac7a580e247de51167ce806303b51af64fdf71d`, created 2026-12-17T22:52:18Z. That is not evidence for any current head.
+- No repository setting, workflow YAML edit, Kotlin change, or Python change can clear this annotation. Changing the spending limit or payment method can incur charges and requires explicit account-owner action. It was not attempted. Do not dispatch or rerun Android or backend workflows until the owner confirms that change.
+
+### Branch and pull-request state observed 2026-12-22
+
+- `main` @ `db9cdd9de3f41eff9cb2c88d97a6e9f243bb1009` (merge of PR #4 on 2026-12-19T21:25:27Z). `main` was not modified in this session.
+- `fix/p0-completion` @ `aa69bb4b0dc1b17a3c0d7e11ec13ff716c74b4de` (merge of PR #9 on 2026-12-20T03:57:58Z).
+- `docs/authoritative-project-handoff` head before this documentation commit: `e44b49ca28260f518a1aa4b847621b28bd46e253`.
+- Active stacked draft pull requests, none merged by this session: [#15](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/15) `fix/provider-registry-test-sync` @ `d9ac9f07cff0727ead47ea29e772a6f0f14c7562` into [#14](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/14), into [#13](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/13), into [#12](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/12), into `fix/p0-completion`. Also still open and draft: [#10](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/10) and [#1](https://github.com/casanovad112233-coder/C-GPT-LITE/pull/1).
+- PR #4 and PR #5 are **merged**. Do not describe them as open.
+- Later source and test edits on the stack (provider adapters, request bounds, registry and navigation test corrections recorded as F-059 through F-061) are **IMPLEMENTED / NOT TESTED** by GitHub Actions. Do not treat them as passing. The living session log on the tip branch is `docs/SESSION_HANDOFF.md`.
+- This documentation commit message contains `[skip ci]` so the push does not create another pre-runner failure. A skipped workflow is not a test pass.
+
+### Next action
+
+1. Account owner: repair GitHub Actions billing or raise the Actions spending limit in Settings → Billing & plans.
+2. Only after a newly read check-run no longer returns the billing annotation, rerun Backend CI once on the current tip and record the actual pytest output.
+3. Do not merge to `main`, deploy, change secrets or permissions, or edit application code to chase this runner failure.
